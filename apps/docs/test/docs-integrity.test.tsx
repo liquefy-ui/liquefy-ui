@@ -99,9 +99,9 @@ describe('component catalogue', () => {
     const documented = new Set(componentDocs.flatMap(importedNames))
     const undocumented = [...exportedNames]
       .filter((name) => /^(Liquid|Glass|Dock)/.test(name))
-      // The provider, the toast provider and its hook have their own doc pages
-      // under #/docs rather than a component page.
-      .filter((name) => !['LiquefyProvider', 'LiquidToastProvider'].includes(name))
+      // The provider, the toast provider and its hook, and LiquidMotion have
+      // their own doc pages under #/docs rather than a component page.
+      .filter((name) => !['LiquefyProvider', 'LiquidMotion', 'LiquidToastProvider'].includes(name))
       .filter((name) => !documented.has(name))
     expect(undocumented).toEqual([])
   })

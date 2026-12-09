@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, type LiHTMLAttributes, type ReactNode } from 'react'
 import { ChevronRightGlyph } from './internal-glyphs'
 import { LiquidSurface, type LiquidSurfaceProps } from './liquid-surface'
+import { useLiquidMotion } from './motion'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 
 export type LiquidListProps = Omit<LiquidSurfaceProps, 'children'> & {
@@ -12,18 +13,24 @@ export const LiquidList = forwardRef<HTMLDivElement, LiquidListProps>(({
   children,
   className,
   inset = false,
+  motion,
   ...props
-}, ref) => (
-  <LiquidSurface
-    className={['lq-list', className].filter(Boolean).join(' ')}
-    data-inset={inset}
-    interactive={false}
-    ref={ref}
-    {...props}
-  >
-    <ul className="lq-list__items" role="list">{children}</ul>
-  </LiquidSurface>
-))
+}, ref) => {
+  const resolvedMotion = useLiquidMotion('list', motion)
+
+  return (
+    <LiquidSurface
+      className={['lq-list', className].filter(Boolean).join(' ')}
+      data-inset={inset}
+      interactive={false}
+      motion={resolvedMotion}
+      ref={ref}
+      {...props}
+    >
+      <ul className="lq-list__items" role="list">{children}</ul>
+    </LiquidSurface>
+  )
+})
 
 LiquidList.displayName = 'LiquidList'
 

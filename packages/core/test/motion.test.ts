@@ -136,6 +136,22 @@ describe('attachLiquidMotion', () => {
     expect(Number(element.style.getPropertyValue('--lq-scale-x'))).toBeGreaterThan(1)
   })
 
+  // The components write their resolved `data-liquid-motion` on the same element
+  // the controller attaches to. The controller's own mark used to be that very
+  // attribute, set to an empty string and deleted on teardown, which threw the
+  // component's setting away.
+  it('marks the element it owns without touching data-liquid-motion', () => {
+    const element = mount()
+    element.dataset.liquidMotion = 'on'
+    const controller = attachLiquidMotion(element, null, {})
+    expect(element.dataset.liquidOwner).toBe('')
+    expect(element.dataset.liquidMotion).toBe('on')
+
+    controller?.destroy()
+    expect(element.dataset.liquidOwner).toBeUndefined()
+    expect(element.dataset.liquidMotion).toBe('on')
+  })
+
   it('detaches its listeners on destroy', async () => {
     const element = mount()
     const controller = attachLiquidMotion(element, null, {})

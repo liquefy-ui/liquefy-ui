@@ -1,7 +1,8 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -61,6 +62,8 @@ LiquidRadioGroup.displayName = 'LiquidRadioGroup'
 export type LiquidRadioProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value'> & LiquidStyleProps & {
   hint?: string
   label?: ReactNode
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   value: string
 }
 
@@ -69,12 +72,14 @@ export const LiquidRadio = forwardRef<HTMLButtonElement, LiquidRadioProps>(({
   disabled,
   hint,
   label,
+  motion,
   style,
   styles,
   value,
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('radio', motion)
   const [elementRef, canvasRef] = useLiquidGlass<HTMLButtonElement>(forwardedRef, {
     bounce: 0.08,
     disabled,
@@ -82,7 +87,7 @@ export const LiquidRadio = forwardRef<HTMLButtonElement, LiquidRadioProps>(({
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -98,6 +103,7 @@ export const LiquidRadio = forwardRef<HTMLButtonElement, LiquidRadioProps>(({
     <label className={root.className} data-disabled={disabled || undefined} style={root.style}>
       <Radio.Root
         className="lq-radio__control"
+        data-liquid-motion={motionAttribute(resolvedMotion)}
         disabled={disabled}
         nativeButton
         ref={elementRef}

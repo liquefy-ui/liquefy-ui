@@ -1,12 +1,15 @@
 import { forwardRef, useRef, useState, type HTMLAttributes } from 'react'
 import { StarGlyph } from './internal-glyphs'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 
 export type LiquidRatingProps = Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> & LiquidStyleProps & {
   defaultValue?: number
   label?: string
   max?: number
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   onValueChange?: (value: number) => void
   readOnly?: boolean
   size?: 'sm' | 'md' | 'lg'
@@ -20,6 +23,7 @@ export const LiquidRating = forwardRef<HTMLDivElement, LiquidRatingProps>(({
   defaultValue = 0,
   label = 'Rating',
   max = 5,
+  motion,
   onValueChange,
   readOnly = false,
   size = 'md',
@@ -28,7 +32,7 @@ export const LiquidRating = forwardRef<HTMLDivElement, LiquidRatingProps>(({
   value,
   ...props
 }, ref) => {
-  const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('rating', motion)
   const starRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [internalValue, setInternalValue] = useState(defaultValue)
   const [hovered, setHovered] = useState<number | null>(null)
@@ -40,7 +44,7 @@ export const LiquidRating = forwardRef<HTMLDivElement, LiquidRatingProps>(({
     if (value === undefined) setInternalValue(nextValue)
     onValueChange?.(nextValue)
 
-    if (config.motion === false) return
+    if (!resolvedMotion) return
     // Ripple a springy pop across every lit star so the rating fills with life.
     if (nextValue === 0) {
       starRefs.current[starValue - 1]?.animate(
@@ -63,6 +67,7 @@ export const LiquidRating = forwardRef<HTMLDivElement, LiquidRatingProps>(({
     <div
       aria-label={`${label}: ${resolvedValue} of ${max}`}
       className={root.className}
+      data-liquid-motion={motionAttribute(resolvedMotion)}
       data-liquid-size={size}
       data-read-only={readOnly}
       onPointerLeave={() => setHovered(null)}

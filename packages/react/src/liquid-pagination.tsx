@@ -6,7 +6,8 @@ import {
   type ReactNode,
 } from 'react'
 import { ChevronLeftGlyph, ChevronRightGlyph } from './internal-glyphs'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -14,6 +15,8 @@ export type LiquidPaginationProps = Omit<HTMLAttributes<HTMLElement>, 'onChange'
   count: number
   defaultPage?: number
   label?: string
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   onPageChange?: (page: number) => void
   page?: number
   siblingCount?: number
@@ -21,11 +24,12 @@ export type LiquidPaginationProps = Omit<HTMLAttributes<HTMLElement>, 'onChange'
 
 type PaginationButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode
+  motion: boolean
 }
 
 // Same jelly springs the button family uses: pointer tilt/squish plus a release
 // overshoot fired on click, so every page control purun like a LiquidButton.
-const PaginationButton = ({ children, className, onClick, ...props }: PaginationButtonProps) => {
+const PaginationButton = ({ children, className, motion, onClick, ...props }: PaginationButtonProps) => {
   const config = useLiquefyConfig()
   const [glassRef, , pulse] = useLiquidGlass<HTMLButtonElement>(undefined, {
     bounce: 0.08,
@@ -34,7 +38,7 @@ const PaginationButton = ({ children, className, onClick, ...props }: Pagination
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -47,6 +51,7 @@ const PaginationButton = ({ children, className, onClick, ...props }: Pagination
   return (
     <button
       className={['lq-pagination__item', className].filter(Boolean).join(' ')}
+      data-liquid-motion={motionAttribute(motion)}
       onClick={(event) => {
         onClick?.(event)
         if (!props.disabled) pulse(1)
@@ -78,6 +83,7 @@ export const LiquidPagination = forwardRef<HTMLElement, LiquidPaginationProps>((
   count,
   defaultPage = 1,
   label = 'Pagination',
+  motion,
   onPageChange,
   page,
   siblingCount = 1,
@@ -85,6 +91,7 @@ export const LiquidPagination = forwardRef<HTMLElement, LiquidPaginationProps>((
   styles,
   ...props
 }, ref) => {
+  const resolvedMotion = useLiquidMotion('pagination', motion)
   const [internalPage, setInternalPage] = useState(defaultPage)
   const currentPage = page ?? internalPage
 
@@ -101,6 +108,7 @@ export const LiquidPagination = forwardRef<HTMLElement, LiquidPaginationProps>((
         aria-label="Previous page"
         className="lq-pagination__item--nav"
         disabled={currentPage <= 1}
+        motion={resolvedMotion}
         onClick={() => goTo(currentPage - 1)}
       >
         <ChevronLeftGlyph size={14} />
@@ -114,6 +122,7 @@ export const LiquidPagination = forwardRef<HTMLElement, LiquidPaginationProps>((
               aria-label={`Page ${item}`}
               data-active={item === currentPage}
               key={item}
+              motion={resolvedMotion}
               onClick={() => goTo(item)}
             >
               {item}
@@ -123,6 +132,7 @@ export const LiquidPagination = forwardRef<HTMLElement, LiquidPaginationProps>((
         aria-label="Next page"
         className="lq-pagination__item--nav"
         disabled={currentPage >= count}
+        motion={resolvedMotion}
         onClick={() => goTo(currentPage + 1)}
       >
         <ChevronRightGlyph size={14} />

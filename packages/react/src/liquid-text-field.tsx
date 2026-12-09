@@ -1,6 +1,7 @@
 import { Field } from '@base-ui/react/field'
 import { forwardRef, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -13,6 +14,8 @@ export type LiquidTextFieldProps = InputHTMLAttributes<HTMLInputElement> & Liqui
   endAdornment?: ReactNode
   hint?: string
   label?: string
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   startAdornment?: ReactNode
 }
 
@@ -21,6 +24,7 @@ export const LiquidTextField = forwardRef<HTMLInputElement, LiquidTextFieldProps
   endAdornment,
   hint,
   label,
+  motion,
   onChange,
   startAdornment,
   style,
@@ -28,13 +32,14 @@ export const LiquidTextField = forwardRef<HTMLInputElement, LiquidTextFieldProps
   ...props
 }, ref) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('textField', motion)
   const [controlRef, canvasRef, pulse] = useLiquidGlass<HTMLSpanElement>(undefined, {
     bounce: 0.02,
     glow: config.glow,
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -55,7 +60,11 @@ export const LiquidTextField = forwardRef<HTMLInputElement, LiquidTextFieldProps
   return (
     <Field.Root className={root.className} style={root.style}>
       {label && <Field.Label className="lq-control-label">{label}</Field.Label>}
-      <span className="lq-text-field__control" ref={controlRef}>
+      <span
+        className="lq-text-field__control"
+        data-liquid-motion={motionAttribute(resolvedMotion)}
+        ref={controlRef}
+      >
         {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
         {startAdornment && <span className="lq-text-field__adornment">{startAdornment}</span>}
         <Field.Control onChange={handleChange} ref={ref} {...props} />
