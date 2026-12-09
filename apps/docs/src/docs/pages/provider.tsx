@@ -31,9 +31,9 @@ const propRows: PropRow[] = [
   },
   {
     defaultValue: 'true',
-    description: 'Master switch for the spring physics. Off leaves plain CSS transitions, so state changes are still visible.',
+    description: 'Master switch for the spring physics, or a map that names components one by one: { default: false, button: true }. A component\'s own motion prop has the last word.',
     name: 'motion',
-    type: 'boolean',
+    type: 'boolean | LiquefyMotionMap',
   },
   {
     defaultValue: 'true',
@@ -285,6 +285,13 @@ export const SubProvider = ({ children, ...overrides }: SubProviderProps) => {
           Each provider renders a <code>div.lq-provider</code>, so a nested one is a real element in the
           layout. Give it a <code>className</code> if it needs to participate in a grid.
         </p>
+        <Callout title="Motion does not need a nested provider" tone="note">
+          To change only whether things move, name the components in the provider&rsquo;s{' '}
+          <code>motion</code> map, wrap the region in <code>LiquidMotion</code>, or set{' '}
+          <code>motion</code> on the component itself — none of them adds an element or resets the
+          material.{' '}
+          <a className="text-link" href="#/docs/motion">Motion<ArrowRightIcon size={14} /></a>
+        </Callout>
       </Section>
 
       <Section id="reading" title="Reading the config">
@@ -313,7 +320,7 @@ export const Chart = () => {
           headers={['Written', 'Value', 'Why it is there']}
           rows={[
             [<code>data-liquid-theme</code>, <><code>dark</code> / <code>light</code> / <code>system</code></>, 'The selector every themed token is scoped to, and what the styles prop’s _dark and _light keys hook into.'],
-            [<code>data-liquid-motion</code>, <><code>on</code> / <code>off</code></>, 'Lets CSS opt out of transitions in the same breath as the springs.'],
+            [<code>data-liquid-motion</code>, <><code>on</code> / <code>off</code></>, 'The default, for anything outside a component that reads the page. Each moving component also writes its own resolved value.'],
             [<code>data-liquid-transparency</code>, <><code>on</code> / <code>off</code></>, 'Switches the fill set between translucent and opaque.'],
             [<code>--lq-accent</code>, 'the tint', 'Read by every surface, control and focus ring.'],
             [<code>--lq-frost</code>, 'the provider frost in pixels', 'Added to the backdrop blur each surface asks for itself.'],

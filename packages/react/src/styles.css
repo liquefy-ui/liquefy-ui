@@ -1090,19 +1090,25 @@
     }
   }
 
-  .lq-provider[data-liquid-motion='off'] .lq-surface,
-  .lq-provider[data-liquid-motion='off'] .lq-button,
-  .lq-provider[data-liquid-motion='off'] .lq-switch,
-  .lq-provider[data-liquid-motion='off'] .lq-switch::before,
-  .lq-provider[data-liquid-motion='off'] .lq-switch__thumb,
-  .lq-provider[data-liquid-motion='off'] .lq-checkbox__box,
-  .lq-provider[data-liquid-motion='off'] .lq-radio__control,
-  .lq-provider[data-liquid-motion='off'] .lq-segmented__indicator,
-  .lq-provider[data-liquid-motion='off'] .lq-tab-panel,
-  .lq-provider[data-liquid-motion='off'] .lq-pagination__item,
-  .lq-provider[data-liquid-motion='off'] .lq-accordion__content-inner,
-  .lq-provider[data-liquid-motion='off'] .lq-dock__item,
-  .lq-provider[data-liquid-motion='off'] .lq-dialog[data-open] {
+  /* Each moving element carries its own resolved setting, so the rule reads it
+     off the element rather than off the nearest provider. Asking an ancestor
+     meant a provider set to off stilled the transitions of a button that had
+     been switched back on beneath it, and a portalled dialog answered to
+     wherever it was mounted instead of to the component that opened it. The
+     provider prefix only keeps the weight the rule always had. */
+  .lq-provider .lq-surface[data-liquid-motion='off'],
+  .lq-provider .lq-button[data-liquid-motion='off'],
+  .lq-provider .lq-switch[data-liquid-motion='off'],
+  .lq-provider .lq-switch[data-liquid-motion='off']::before,
+  .lq-provider .lq-switch[data-liquid-motion='off'] .lq-switch__thumb,
+  .lq-provider .lq-checkbox__box[data-liquid-motion='off'],
+  .lq-provider .lq-radio__control[data-liquid-motion='off'],
+  .lq-provider .lq-segmented[data-liquid-motion='off'] .lq-segmented__indicator,
+  .lq-provider .lq-tab-panel[data-liquid-motion='off'],
+  .lq-provider .lq-pagination__item[data-liquid-motion='off'],
+  .lq-provider .lq-accordion__content-inner[data-liquid-motion='off'],
+  .lq-provider .lq-dock__item[data-liquid-motion='off'],
+  .lq-provider .lq-dialog[data-liquid-motion='off'][data-open] {
     animation: none;
     transition-duration: 0.01ms;
   }

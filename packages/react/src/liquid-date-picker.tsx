@@ -9,7 +9,8 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { CalendarGlyph, ChevronLeftGlyph, ChevronRightGlyph } from './internal-glyphs'
-import { useLiquefyConfig, useLiquefyPortalContainer } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig, useLiquefyPortalContainer } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -89,6 +90,8 @@ export type LiquidDatePickerProps = Omit<
   max?: string
   /** Earliest selectable date, `yyyy-mm-dd`. */
   min?: string
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   /** Names a hidden input carrying the ISO value, for a plain form submit. */
   name?: string
   nextMonthLabel?: string
@@ -113,6 +116,7 @@ export const LiquidDatePicker = forwardRef<HTMLButtonElement, LiquidDatePickerPr
   locale = 'en-US',
   max,
   min,
+  motion,
   name,
   nextMonthLabel = 'Next month',
   onOpenChange,
@@ -126,6 +130,7 @@ export const LiquidDatePicker = forwardRef<HTMLButtonElement, LiquidDatePickerPr
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('datePicker', motion)
   const portalContainer = useLiquefyPortalContainer()
 
   const [glassRef, canvasRef, pulse] = useLiquidGlass<HTMLButtonElement>(forwardedRef, {
@@ -135,7 +140,7 @@ export const LiquidDatePicker = forwardRef<HTMLButtonElement, LiquidDatePickerPr
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -243,6 +248,7 @@ export const LiquidDatePicker = forwardRef<HTMLButtonElement, LiquidDatePickerPr
           // rather than leaving a screen reader to find the current value itself.
           aria-labelledby={label ? `${labelId} ${valueId}` : undefined}
           className="lq-date-picker__trigger"
+          data-liquid-motion={motionAttribute(resolvedMotion)}
           disabled={disabled}
           ref={glassRef}
           {...props}

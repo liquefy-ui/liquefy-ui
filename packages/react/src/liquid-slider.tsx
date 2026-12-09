@@ -1,7 +1,8 @@
 import { Slider } from '@base-ui/react/slider'
 import { SpringValue } from '@liquefy-ui/core'
 import { forwardRef, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 
 // This wrapped a bare `input[type=range]` and painted it through the vendor
@@ -19,6 +20,8 @@ export type LiquidSliderProps = Omit<HTMLAttributes<HTMLDivElement>, 'defaultVal
   label?: string
   max?: number
   min?: number
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   name?: string
   onValueChange?: (value: number) => void
   startAdornment?: ReactNode
@@ -38,6 +41,7 @@ export const LiquidSlider = forwardRef<HTMLInputElement, LiquidSliderProps>(({
   label,
   max = 100,
   min = 0,
+  motion,
   name,
   onValueChange,
   startAdornment,
@@ -48,6 +52,7 @@ export const LiquidSlider = forwardRef<HTMLInputElement, LiquidSliderProps>(({
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('slider', motion)
   const thumbRef = useRef<HTMLDivElement>(null)
   const lastValue = useRef(single(value ?? defaultValue ?? min))
   // The springs live in an effect, but the value changes arrive as React
@@ -59,7 +64,7 @@ export const LiquidSlider = forwardRef<HTMLInputElement, LiquidSliderProps>(({
   // that springs back, so the thumb wobbles like jelly while you drag it.
   useEffect(() => {
     const thumb = thumbRef.current
-    if (!thumb || config.motion === false) return undefined
+    if (!thumb || !resolvedMotion) return undefined
 
     const wobbliness = config.wobbliness
     const scaleX = new SpringValue(1, { damping: 13, mass: 0.9, stiffness: 340 })
@@ -114,7 +119,7 @@ export const LiquidSlider = forwardRef<HTMLInputElement, LiquidSliderProps>(({
       thumb.style.removeProperty('--lq-thumb-sx')
       thumb.style.removeProperty('--lq-thumb-sy')
     }
-  }, [config.motion, config.wobbliness])
+  }, [resolvedMotion, config.wobbliness])
 
   // The slider is the layout box, so it owns className, style and styles alike.
   const root = useLiquidStyles('lq-slider', { className, style, styles })
@@ -123,6 +128,7 @@ export const LiquidSlider = forwardRef<HTMLInputElement, LiquidSliderProps>(({
     <Slider.Root
       aria-label={ariaLabel}
       className={root.className}
+      data-liquid-motion={motionAttribute(resolvedMotion)}
       defaultValue={defaultValue}
       disabled={disabled}
       max={max}

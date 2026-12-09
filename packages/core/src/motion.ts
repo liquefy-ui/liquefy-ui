@@ -59,10 +59,15 @@ export const attachLiquidMotion = (
   // a dialog's close button used to squash the dialog's own surface as well,
   // because the event bubbles — and the surface is tall enough that its squish
   // carried the button out from under the finger holding it.
+  //
+  // The mark has a name of its own. It used to share `data-liquid-motion` with
+  // the provider's on/off switch, which components now also write on
+  // themselves, and the controller overwriting that value with an empty string
+  // — then deleting it on teardown — would have thrown their setting away.
   const ownsPress = (event: PointerEvent): boolean => {
     const target = event.target
     if (!(target instanceof Element)) return true
-    const owner = target.closest('[data-liquid-motion]')
+    const owner = target.closest('[data-liquid-owner]')
     return owner === null || owner === element
   }
 
@@ -292,7 +297,7 @@ export const attachLiquidMotion = (
     : null
 
   measure()
-  element.dataset.liquidMotion = ''
+  element.dataset.liquidOwner = ''
   element.addEventListener('pointerenter', enter)
   element.addEventListener('pointermove', updatePointer)
   element.addEventListener('pointerleave', leave)
@@ -306,7 +311,7 @@ export const attachLiquidMotion = (
       window.clearTimeout(releaseTimeout)
       releaseElastic?.()
       renderer?.destroy()
-      delete element.dataset.liquidMotion
+      delete element.dataset.liquidOwner
       element.removeEventListener('pointerenter', enter)
       element.removeEventListener('pointermove', updatePointer)
       element.removeEventListener('pointerleave', leave)

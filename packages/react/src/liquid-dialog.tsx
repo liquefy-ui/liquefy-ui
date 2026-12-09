@@ -2,7 +2,8 @@ import { Dialog } from '@base-ui/react/dialog'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { LiquidButton } from './liquid-button'
 import { LiquidSurface } from './liquid-surface'
-import { useLiquefyPortalContainer } from './provider'
+import { useLiquidDialogMotion } from './motion'
+import { motionAttribute, useLiquefyPortalContainer, type LiquidDialogMotion } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 
 // Was a bare <dialog> with showModal(). Base UI adds what that was missing:
@@ -14,6 +15,13 @@ export type LiquidDialogProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & 
   children: ReactNode
   closeLabel?: string
   description?: ReactNode
+  /**
+   * Whether the dialog moves, over what the provider or `LiquidMotion` says:
+   * a boolean for both, or `{ open, surface }` for the spring it opens with
+   * and the jelly of its panel separately. The close button and the content
+   * follow their own settings.
+   */
+  motion?: boolean | LiquidDialogMotion
   onOpenChange: (open: boolean) => void
   open: boolean
   title: ReactNode
@@ -24,6 +32,7 @@ export const LiquidDialog = ({
   className,
   closeLabel = 'Close',
   description,
+  motion,
   onOpenChange,
   open,
   style,
@@ -32,15 +41,26 @@ export const LiquidDialog = ({
   ...props
 }: LiquidDialogProps) => {
   const portalContainer = useLiquefyPortalContainer()
+  const resolvedMotion = useLiquidDialogMotion(motion)
   const root = useLiquidStyles('lq-dialog', { className, style, styles })
 
   return (
     <Dialog.Root onOpenChange={(next) => onOpenChange(next)} open={open}>
       <Dialog.Portal container={portalContainer ?? undefined}>
         <Dialog.Backdrop className="lq-dialog__backdrop" />
-        <Dialog.Popup className={root.className} style={root.style} {...props}>
+        <Dialog.Popup
+          className={root.className}
+          data-liquid-motion={motionAttribute(resolvedMotion.open)}
+          style={root.style}
+          {...props}
+        >
           {/* Refracting through a soft lens, for the reason the drawer gives. */}
-          <LiquidSurface className="lq-dialog__surface" lensBlur={20} radius={32}>
+          <LiquidSurface
+            className="lq-dialog__surface"
+            lensBlur={20}
+            motion={resolvedMotion.surface}
+            radius={32}
+          >
             <div className="lq-dialog__header">
               <div>
                 <Dialog.Title>{title}</Dialog.Title>

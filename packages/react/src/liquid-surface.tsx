@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 import type { LiquidVariant } from '@liquefy-ui/core'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidCustomProperties, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -11,6 +12,8 @@ export type LiquidSurfaceProps = HTMLAttributes<HTMLDivElement> & LiquidStylePro
   lens?: boolean
   /** How far the lens softens what it refracts, in pixels. */
   lensBlur?: number
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   radius?: number | string
   tint?: string
   variant?: LiquidVariant
@@ -26,6 +29,7 @@ export const LiquidSurface = forwardRef<HTMLDivElement, LiquidSurfaceProps>(({
   interactive = true,
   lens,
   lensBlur,
+  motion,
   radius,
   style,
   styles,
@@ -40,6 +44,7 @@ export const LiquidSurface = forwardRef<HTMLDivElement, LiquidSurfaceProps>(({
   const resolvedTint = tint ?? config.tint
   const resolvedWebgl = webgl ?? config.webgl
   const resolvedLens = lens ?? config.lens
+  const resolvedMotion = useLiquidMotion('surface', motion)
   const [elementRef, canvasRef] = useLiquidGlass(forwardedRef, {
     disabled: !interactive,
     glow: config.glow,
@@ -52,7 +57,7 @@ export const LiquidSurface = forwardRef<HTMLDivElement, LiquidSurfaceProps>(({
     // well, and the controller is what owns the shader — so a non-interactive
     // surface rendered a canvas that nothing ever drew into, and the material
     // was flat glass instead of liquid. It keeps the shine; it just holds still.
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -72,6 +77,7 @@ export const LiquidSurface = forwardRef<HTMLDivElement, LiquidSurfaceProps>(({
     <div
       className={root.className}
       data-liquid-interactive={interactive}
+      data-liquid-motion={motionAttribute(resolvedMotion)}
       data-liquid-variant={variant}
       ref={elementRef}
       style={root.style}

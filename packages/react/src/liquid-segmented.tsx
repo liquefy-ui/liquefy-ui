@@ -3,7 +3,8 @@ import { ToggleGroup } from '@base-ui/react/toggle-group'
 import {
   forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode,
 } from 'react'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 
 // This used to claim `role="tablist"` and `role="tab"` without ever rendering a
@@ -29,6 +30,8 @@ export type LiquidSegmentedOption = {
 export type LiquidSegmentedProps = Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> & LiquidStyleProps & {
   defaultValue?: string
   label?: string
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   onValueChange?: (value: string) => void
   options: LiquidSegmentedOption[]
   size?: 'sm' | 'md'
@@ -39,6 +42,7 @@ export const LiquidSegmented = forwardRef<HTMLDivElement, LiquidSegmentedProps>(
   className,
   defaultValue,
   label,
+  motion,
   onValueChange,
   options,
   size = 'md',
@@ -47,7 +51,7 @@ export const LiquidSegmented = forwardRef<HTMLDivElement, LiquidSegmentedProps>(
   value,
   ...props
 }, ref) => {
-  const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('segmented', motion)
   const indicatorRef = useRef<HTMLSpanElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => rootRef.current as HTMLDivElement)
@@ -87,6 +91,7 @@ export const LiquidSegmented = forwardRef<HTMLDivElement, LiquidSegmentedProps>(
     <ToggleGroup
       aria-label={label}
       className={root.className}
+      data-liquid-motion={motionAttribute(resolvedMotion)}
       data-liquid-size={size}
       onValueChange={(next, details) => {
         // A segmented control always has exactly one option chosen, so pressing
@@ -99,7 +104,7 @@ export const LiquidSegmented = forwardRef<HTMLDivElement, LiquidSegmentedProps>(
 
         // Squash-and-stretch the sliding indicator (and pop the picked item) so
         // switching options reads as a springy jelly wobble, not a flat slide.
-        if (config.motion === false) return
+        if (!resolvedMotion) return
 
         indicatorRef.current?.animate(
           [

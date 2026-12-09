@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from 'react'
 import { LiquidSurface, type LiquidSurfaceProps } from './liquid-surface'
+import { useLiquidMotion } from './motion'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 
 export type LiquidTableContainerProps = Omit<LiquidSurfaceProps, 'children'> & {
@@ -9,17 +10,23 @@ export type LiquidTableContainerProps = Omit<LiquidSurfaceProps, 'children'> & {
 export const LiquidTableContainer = forwardRef<HTMLDivElement, LiquidTableContainerProps>(({
   children,
   className,
+  motion,
   ...props
-}, ref) => (
-  <LiquidSurface
-    className={['lq-table-container', className].filter(Boolean).join(' ')}
-    interactive={false}
-    ref={ref}
-    {...props}
-  >
-    <div className="lq-table-scroll">{children}</div>
-  </LiquidSurface>
-))
+}, ref) => {
+  const resolvedMotion = useLiquidMotion('table', motion)
+
+  return (
+    <LiquidSurface
+      className={['lq-table-container', className].filter(Boolean).join(' ')}
+      interactive={false}
+      motion={resolvedMotion}
+      ref={ref}
+      {...props}
+    >
+      <div className="lq-table-scroll">{children}</div>
+    </LiquidSurface>
+  )
+})
 
 LiquidTableContainer.displayName = 'LiquidTableContainer'
 

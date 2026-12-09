@@ -1,7 +1,8 @@
 import { Button } from '@base-ui/react/button'
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { LiquidSpinner } from './liquid-progress'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -11,6 +12,8 @@ export type LiquidButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & Liquid
   iconBefore?: ReactNode
   isLoading?: boolean
   lens?: boolean
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   size?: 'sm' | 'md' | 'lg'
   tint?: string
   webgl?: boolean
@@ -26,6 +29,7 @@ export const LiquidButton = forwardRef<HTMLButtonElement, LiquidButtonProps>(({
   iconBefore,
   isLoading = false,
   lens,
+  motion,
   size = 'md',
   style,
   styles,
@@ -34,6 +38,7 @@ export const LiquidButton = forwardRef<HTMLButtonElement, LiquidButtonProps>(({
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('button', motion)
   const resolvedTint = tint ?? config.tint
   const resolvedWebgl = webgl ?? config.webgl
   // Follows the provider now. It used to be forced off because the bezel folded
@@ -50,7 +55,7 @@ export const LiquidButton = forwardRef<HTMLButtonElement, LiquidButtonProps>(({
     intensity: config.intensity,
     lens: resolvedLens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -70,6 +75,7 @@ export const LiquidButton = forwardRef<HTMLButtonElement, LiquidButtonProps>(({
     <Button
       aria-busy={isLoading || undefined}
       className={root.className}
+      data-liquid-motion={motionAttribute(resolvedMotion)}
       data-liquid-size={size}
       data-loading={isLoading}
       disabled={isDisabled}

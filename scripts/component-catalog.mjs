@@ -35,6 +35,7 @@ export const addCommand = (slug) => `npx shadcn@latest add ${NAMESPACE}/${slug}`
 /** Files that are shared plumbing rather than a component. */
 const kinds = {
   'internal-glyphs.tsx': 'lib',
+  'motion.tsx': 'lib',
   'provider.tsx': 'lib',
   'styles-prop.ts': 'lib',
   'use-liquid-glass.ts': 'hook',

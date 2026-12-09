@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidCustomProperties, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -14,6 +15,8 @@ export type LiquidGlassProps = HTMLAttributes<HTMLDivElement> & LiquidStyleProps
   /** Lit rim glow that follows the pointer. Falls back to the provider. */
   glow?: boolean
   interactive?: boolean
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   /** Dims the glass for a surface sitting on a bright backdrop. */
   overLight?: boolean
   padding?: number | string
@@ -56,6 +59,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(({
   frost,
   glow,
   interactive = true,
+  motion,
   overLight = false,
   padding,
   radius,
@@ -73,6 +77,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(({
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('glass', motion)
   const resolvedTint = tint ?? config.tint
   const resolvedGlow = glow ?? config.glow
   const resolvedRipple = ripple ?? config.ripple
@@ -92,7 +97,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(({
     lens: config.lens && config.transparency,
     lensBlur: softness,
     lensStrength: refraction ?? config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: resolvedRipple,
     saturation,
     shimmer: resolvedShimmer,
@@ -121,6 +126,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(({
     <div
       className={root.className}
       data-liquid-interactive={interactive}
+      data-liquid-motion={motionAttribute(resolvedMotion)}
       data-liquid-over-light={overLight}
       data-liquid-variant="clear"
       ref={elementRef}
