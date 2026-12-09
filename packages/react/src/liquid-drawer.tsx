@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { useRef, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react'
 import { XGlyph } from './internal-glyphs'
 import { LiquidSurface } from './liquid-surface'
+import { useLiquidMotion } from './motion'
 import { useLiquefyPortalContainer } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 
@@ -13,6 +14,8 @@ import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 export type LiquidDrawerProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & LiquidStyleProps & {
   children: ReactNode
   closeLabel?: string
+  /** Whether the panel moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   onOpenChange: (open: boolean) => void
   open: boolean
   side?: 'left' | 'right' | 'bottom'
@@ -48,6 +51,7 @@ export const LiquidDrawer = ({
   children,
   className,
   closeLabel = 'Close',
+  motion,
   onOpenChange,
   onPointerCancel,
   onPointerDown,
@@ -60,6 +64,7 @@ export const LiquidDrawer = ({
   title,
   ...props
 }: LiquidDrawerProps) => {
+  const resolvedMotion = useLiquidMotion('drawer', motion)
   const portalContainer = useLiquefyPortalContainer()
   const popupRef = useRef<HTMLDivElement>(null)
   const origin = useRef<Point | null>(null)
@@ -126,6 +131,7 @@ export const LiquidDrawer = ({
             // is the same figure as `--lq-blur` on the panel, which is what the
             // browsers without a lens fall back to.
             lensBlur={20}
+            motion={resolvedMotion}
             radius={side === 'bottom' ? '26px 26px 0 0' : 0}
           >
             <div className="lq-drawer__header">

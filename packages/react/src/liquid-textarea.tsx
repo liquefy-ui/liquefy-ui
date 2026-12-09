@@ -1,18 +1,22 @@
 import { Field } from '@base-ui/react/field'
 import { forwardRef, type ChangeEvent, type TextareaHTMLAttributes } from 'react'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
 export type LiquidTextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & LiquidStyleProps & {
   hint?: string
   label?: string
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
 }
 
 export const LiquidTextArea = forwardRef<HTMLTextAreaElement, LiquidTextAreaProps>(({
   className,
   hint,
   label,
+  motion,
   onChange,
   rows = 4,
   style,
@@ -20,13 +24,14 @@ export const LiquidTextArea = forwardRef<HTMLTextAreaElement, LiquidTextAreaProp
   ...props
 }, ref) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('textarea', motion)
   const [controlRef, canvasRef, pulse] = useLiquidGlass<HTMLSpanElement>(undefined, {
     bounce: 0.02,
     glow: config.glow,
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -47,7 +52,11 @@ export const LiquidTextArea = forwardRef<HTMLTextAreaElement, LiquidTextAreaProp
   return (
     <Field.Root className={root.className} style={root.style}>
       {label && <Field.Label className="lq-control-label">{label}</Field.Label>}
-      <span className="lq-text-field__control lq-textarea__control" ref={controlRef}>
+      <span
+        className="lq-text-field__control lq-textarea__control"
+        data-liquid-motion={motionAttribute(resolvedMotion)}
+        ref={controlRef}
+      >
         {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
         {/* Field.Control renders an input unless it is handed something else to
             render, and the label and hint wiring follows whatever it renders. */}

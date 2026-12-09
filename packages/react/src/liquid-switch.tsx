@@ -1,6 +1,7 @@
 import { Switch } from '@base-ui/react/switch'
 import { forwardRef, useState, type ButtonHTMLAttributes } from 'react'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -13,6 +14,8 @@ export type LiquidSwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'o
   checked?: boolean
   defaultChecked?: boolean
   label: string
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   onCheckedChange?: (checked: boolean) => void
 }
 
@@ -22,12 +25,14 @@ export const LiquidSwitch = forwardRef<HTMLButtonElement, LiquidSwitchProps>(({
   defaultChecked = false,
   disabled,
   label,
+  motion,
   onCheckedChange,
   style,
   styles,
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('switch', motion)
   // The thumb has a resting position for each state, so the springy hop between
   // them has to stay off until the first flick — otherwise every switch that
   // starts on animates itself on as the page loads.
@@ -39,7 +44,7 @@ export const LiquidSwitch = forwardRef<HTMLButtonElement, LiquidSwitchProps>(({
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -56,6 +61,7 @@ export const LiquidSwitch = forwardRef<HTMLButtonElement, LiquidSwitchProps>(({
       checked={checked}
       className={root.className}
       data-interacted={hasInteracted || undefined}
+      data-liquid-motion={motionAttribute(resolvedMotion)}
       defaultChecked={defaultChecked}
       disabled={disabled}
       nativeButton

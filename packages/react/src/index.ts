@@ -38,6 +38,12 @@ export {
   type LiquidListSubheaderProps,
 } from './liquid-list'
 export { LiquidMenu, type LiquidMenuItemDef, type LiquidMenuProps } from './liquid-menu'
+export {
+  LiquidMotion,
+  useLiquidDialogMotion,
+  useLiquidMotion,
+  type LiquidMotionProps,
+} from './motion'
 export { LiquidPagination, type LiquidPaginationProps } from './liquid-pagination'
 export {
   LiquidProgress,
@@ -111,7 +117,11 @@ export {
   type LiquefyBreakpoint,
   type LiquefyBreakpoints,
   type LiquefyConfig,
+  type LiquefyMotion,
+  type LiquefyMotionMap,
   type LiquefyProviderProps,
+  type LiquidDialogMotion,
+  type LiquidMotionKind,
   type LiquefyTheme,
   useLiquefyConfig,
   useLiquefyPortalContainer,

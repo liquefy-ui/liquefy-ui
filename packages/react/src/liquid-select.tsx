@@ -1,7 +1,8 @@
 import { Select } from '@base-ui/react/select'
 import { forwardRef, useCallback, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { CheckGlyph, ChevronDownGlyph } from './internal-glyphs'
-import { useLiquefyConfig, useLiquefyPortalContainer } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig, useLiquefyPortalContainer } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -20,6 +21,8 @@ export type LiquidSelectProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'o
   defaultValue?: string
   hint?: string
   label?: string
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   /** Called when the popup opens or closes — a sheet holding the select needs to know. */
   onOpenChange?: (open: boolean) => void
   onValueChange?: (value: string) => void
@@ -34,6 +37,7 @@ export const LiquidSelect = forwardRef<HTMLButtonElement, LiquidSelectProps>(({
   disabled,
   hint,
   label,
+  motion,
   onOpenChange,
   onValueChange,
   options,
@@ -44,6 +48,7 @@ export const LiquidSelect = forwardRef<HTMLButtonElement, LiquidSelectProps>(({
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('select', motion)
   const portalContainer = useLiquefyPortalContainer()
 
   const [glassRef, canvasRef, pulse] = useLiquidGlass<HTMLButtonElement>(forwardedRef, {
@@ -53,7 +58,7 @@ export const LiquidSelect = forwardRef<HTMLButtonElement, LiquidSelectProps>(({
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -89,7 +94,12 @@ export const LiquidSelect = forwardRef<HTMLButtonElement, LiquidSelectProps>(({
         value={value}
       >
         {label && <Select.Label className="lq-control-label">{label}</Select.Label>}
-        <Select.Trigger className="lq-select__trigger" ref={glassRef} {...props}>
+        <Select.Trigger
+          className="lq-select__trigger"
+          data-liquid-motion={motionAttribute(resolvedMotion)}
+          ref={glassRef}
+          {...props}
+        >
           {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
           <Select.Value className="lq-select__value" placeholder={placeholder} />
           <Select.Icon className="lq-select__chevron"><ChevronDownGlyph size={15} /></Select.Icon>

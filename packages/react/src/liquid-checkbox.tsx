@@ -1,7 +1,8 @@
 import { Checkbox } from '@base-ui/react/checkbox'
 import { forwardRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { CheckGlyph, MinusGlyph } from './internal-glyphs'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -16,6 +17,8 @@ export type LiquidCheckboxProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   hint?: string
   indeterminate?: boolean
   label?: ReactNode
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   onCheckedChange?: (checked: boolean) => void
 }
 
@@ -27,12 +30,14 @@ export const LiquidCheckbox = forwardRef<HTMLButtonElement, LiquidCheckboxProps>
   hint,
   indeterminate = false,
   label,
+  motion,
   onCheckedChange,
   style,
   styles,
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('checkbox', motion)
   // The mark has a resting state either way, so the tick should only spring in
   // once someone has actually ticked it.
   const [hasInteracted, setHasInteracted] = useState(false)
@@ -43,7 +48,7 @@ export const LiquidCheckbox = forwardRef<HTMLButtonElement, LiquidCheckboxProps>
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -61,6 +66,7 @@ export const LiquidCheckbox = forwardRef<HTMLButtonElement, LiquidCheckboxProps>
         checked={checked}
         className="lq-checkbox__box"
         data-interacted={hasInteracted || undefined}
+        data-liquid-motion={motionAttribute(resolvedMotion)}
         defaultChecked={defaultChecked}
         disabled={disabled}
         indeterminate={indeterminate}

@@ -7,7 +7,8 @@ import {
 } from 'react'
 import { Toggle } from '@base-ui/react/toggle'
 import { XGlyph } from './internal-glyphs'
-import { useLiquefyConfig } from './provider'
+import { useLiquidMotion } from './motion'
+import { motionAttribute, useLiquefyConfig } from './provider'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
 import { useLiquidGlass } from './use-liquid-glass'
 
@@ -15,6 +16,8 @@ export type LiquidChipProps = HTMLAttributes<HTMLSpanElement> & LiquidStyleProps
   children: ReactNode
   deleteLabel?: string
   icon?: ReactNode
+  /** Whether this component moves, over what the provider or `LiquidMotion` says. */
+  motion?: boolean
   onDelete?: () => void
   selected?: boolean
   size?: 'sm' | 'md'
@@ -27,6 +30,7 @@ export const LiquidChip = forwardRef<HTMLSpanElement, LiquidChipProps>(({
   className,
   deleteLabel = 'Remove',
   icon,
+  motion,
   onClick,
   onDelete,
   onPointerEnter,
@@ -39,6 +43,7 @@ export const LiquidChip = forwardRef<HTMLSpanElement, LiquidChipProps>(({
   ...props
 }, forwardedRef) => {
   const config = useLiquefyConfig()
+  const resolvedMotion = useLiquidMotion('chip', motion)
   const interactive = Boolean(onClick)
   // A chip that carries a `selected` state is a toggle button and should say so
   // with `aria-pressed`; one that only carries a click is an ordinary button;
@@ -50,7 +55,7 @@ export const LiquidChip = forwardRef<HTMLSpanElement, LiquidChipProps>(({
     intensity: config.intensity,
     lens: config.lens && config.transparency,
     lensStrength: config.refraction,
-    motion: config.motion,
+    motion: resolvedMotion,
     ripple: config.ripple,
     shimmer: config.shimmer,
     sparkle: config.sparkle,
@@ -76,6 +81,7 @@ export const LiquidChip = forwardRef<HTMLSpanElement, LiquidChipProps>(({
     <Tag
       className={root.className}
       data-interactive={interactive}
+      data-liquid-motion={motionAttribute(resolvedMotion)}
       data-liquid-size={size}
       data-liquid-variant={variant}
       data-selected={selected}

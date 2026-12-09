@@ -1,5 +1,85 @@
 import { createContext, useContext, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
+/**
+ * Every component that moves, named the way the `motion` map on the provider
+ * and on `LiquidMotion` addresses it. One name per component, so a setting
+ * never reaches further than the component it is written for.
+ */
+export type LiquidMotionKind =
+  | 'accordion'
+  | 'button'
+  | 'card'
+  | 'checkbox'
+  | 'chip'
+  | 'datePicker'
+  | 'dialog'
+  | 'dock'
+  | 'drawer'
+  | 'glass'
+  | 'iconButton'
+  | 'list'
+  | 'pagination'
+  | 'radio'
+  | 'rating'
+  | 'segmented'
+  | 'select'
+  | 'slider'
+  | 'surface'
+  | 'switch'
+  | 'table'
+  | 'tabs'
+  | 'textarea'
+  | 'textField'
+
+/**
+ * A dialog moves in two separate ways: the spring it opens with, and the
+ * jelly of the panel under the pointer. A part left out follows the setting
+ * one level up.
+ */
+export type LiquidDialogMotion = {
+  open?: boolean
+  surface?: boolean
+}
+
+export type LiquefyMotionMap = {
+  [Kind in Exclude<LiquidMotionKind, 'dialog'>]?: boolean
+} & {
+  /** What every component not named in the map does. */
+  default?: boolean
+  dialog?: boolean | LiquidDialogMotion
+}
+
+/** `true` or `false` for everything, or a map that names components one by one. */
+export type LiquefyMotion = boolean | LiquefyMotionMap
+
+export type ResolvedMotion = {
+  default: boolean
+  kinds: Omit<LiquefyMotionMap, 'default'>
+}
+
+export const rootMotion: ResolvedMotion = { default: true, kinds: {} }
+
+export const MotionContext = createContext<ResolvedMotion>(rootMotion)
+
+/**
+ * Lays a `motion` setting over the one above it. A boolean is a statement
+ * about everything underneath, so it clears the names above it as well; a map
+ * only replaces what it names.
+ */
+export const layerMotion = (value: LiquefyMotion, parent: ResolvedMotion): ResolvedMotion => {
+  if (typeof value === 'boolean') return { default: value, kinds: {} }
+
+  const { default: fallback, ...named } = value
+  const kinds: Record<string, unknown> = { ...parent.kinds }
+  for (const [kind, setting] of Object.entries(named)) {
+    if (setting !== undefined) kinds[kind] = setting
+  }
+  return { default: fallback ?? parent.default, kinds: kinds as ResolvedMotion['kinds'] }
+}
+
+/** The attribute value every moving element carries; the stylesheet reads it off the element itself. */
+export const motionAttribute = (on: boolean): 'off' | 'on' => (on ? 'on' : 'off')
+
 export type LiquefyConfig = {
   /** Minimum widths behind the responsive form of the `styles` prop. */
   breakpoints: LiquefyBreakpoints
@@ -14,6 +94,11 @@ export type LiquefyConfig = {
   glow: boolean
   intensity: number
   lens: boolean
+  /**
+   * Whether things move, for anything that does not say otherwise. The
+   * provider's `motion` prop can also take a map that names components one by
+   * one; this is what is left of it for everything the map does not name.
+   */
   motion: boolean
   /**
    * How much of the bend the material can take before the backdrop would
@@ -51,10 +136,16 @@ export type LiquefyBreakpoints = Record<LiquefyBreakpoint, number | string>
 
 export type LiquefyTheme = 'dark' | 'light' | 'system'
 
-export type LiquefyProviderProps = Partial<Omit<LiquefyConfig, 'breakpoints'>> & {
+export type LiquefyProviderProps = Partial<Omit<LiquefyConfig, 'breakpoints' | 'motion'>> & {
   breakpoints?: Partial<LiquefyBreakpoints>
   children: ReactNode
   className?: string
+  /**
+   * `true` or `false` for every component, or a map such as
+   * `{ default: false, button: true }` that names them one by one. A
+   * component's own `motion` prop still has the last word.
+   */
+  motion?: LiquefyMotion
 }
 
 export const defaultBreakpoints: LiquefyBreakpoints = {
@@ -84,7 +175,8 @@ const defaultConfig: LiquefyConfig = {
   wobbliness: 0.1,
 }
 
-const LiquefyContext = createContext<LiquefyConfig>(defaultConfig)
+/** Internal: `LiquidMotion` re-provides it with its own default. Not exported from the package. */
+export const LiquefyContext = createContext<LiquefyConfig>(defaultConfig)
 
 // Portaled surfaces (Select/Menu popovers) land in this node rather than
 // document.body, so they stay inside the provider subtree and inherit the
@@ -123,6 +215,14 @@ export const LiquefyProvider = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [breakpointsKey],
   )
+  // Serialized for the same reason as the breakpoints: a map written inline
+  // is a new object on every render.
+  const motionKey = JSON.stringify(motion)
+  const resolvedMotion = useMemo(
+    () => layerMotion(motion, rootMotion),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [motionKey],
+  )
   const value = useMemo(
     () => ({
       breakpoints: resolvedBreakpoints,
@@ -130,7 +230,7 @@ export const LiquefyProvider = ({
       glow,
       intensity,
       lens,
-      motion,
+      motion: resolvedMotion.default,
       refraction,
       ripple,
       shimmer,
@@ -144,7 +244,7 @@ export const LiquefyProvider = ({
       wobbliness,
     }),
     [
-      resolvedBreakpoints, frost, glow, intensity, lens, motion, refraction, ripple,
+      resolvedBreakpoints, frost, glow, intensity, lens, resolvedMotion, refraction, ripple,
       shimmer, sparkle, spacing, theme, tint, transparency, veil, webgl, wobbliness,
     ],
   )
@@ -158,18 +258,20 @@ export const LiquefyProvider = ({
 
   return (
     <LiquefyContext.Provider value={value}>
-      <div
-        className={['lq-provider', className].filter(Boolean).join(' ')}
-        data-liquid-motion={motion ? 'on' : 'off'}
-        data-liquid-theme={theme}
-        data-liquid-transparency={transparency ? 'on' : 'off'}
-        style={style}
-      >
-        <LiquefyPortalContext.Provider value={portalNode}>
-          {children}
-          <div className="lq-portal" ref={setPortalNode} />
-        </LiquefyPortalContext.Provider>
-      </div>
+      <MotionContext.Provider value={resolvedMotion}>
+        <div
+          className={['lq-provider', className].filter(Boolean).join(' ')}
+          data-liquid-motion={resolvedMotion.default ? 'on' : 'off'}
+          data-liquid-theme={theme}
+          data-liquid-transparency={transparency ? 'on' : 'off'}
+          style={style}
+        >
+          <LiquefyPortalContext.Provider value={portalNode}>
+            {children}
+            <div className="lq-portal" ref={setPortalNode} />
+          </LiquefyPortalContext.Provider>
+        </div>
+      </MotionContext.Provider>
     </LiquefyContext.Provider>
   )
 }
