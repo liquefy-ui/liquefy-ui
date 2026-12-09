@@ -1,4 +1,4 @@
-import { LiquidButton, LiquidSurface } from '@liquefy-ui/react'
+import { GlassCard, LiquidButton, LiquidMotion, LiquidSurface } from '@liquefy-ui/react'
 import { SubProvider } from '../../site/site-config'
 import { ArrowRightIcon } from '@liquefy-ui/icons'
 import { Callout, CodeBlock, DemoBlock, GuideTable, Section } from '../docs-chrome'
@@ -59,7 +59,7 @@ export const motionDoc: DocEntry = {
           headers={['Prop', 'Range', 'What it changes']}
           rows={[
             [<code>wobbliness</code>, <>0 – 1.5 (default <code>0.1</code>)</>, 'Damping of the jelly springs. 0 removes the overshoot but keeps the movement; 1.5 is comically loose.'],
-            [<code>motion</code>, 'boolean', 'Master switch. Off detaches the springs entirely and leaves the CSS transitions, so states are still legible.'],
+            [<code>motion</code>, 'boolean or a map', 'Master switch. Off detaches the springs entirely; state changes still land, they just do not travel. A map names components one by one — see below.'],
             [<code>interactive</code>, 'boolean, per surface', 'Off on a surface means it never tracks the pointer at all — the right call for a static container.'],
           ]}
         />
@@ -86,6 +86,64 @@ export const motionDoc: DocEntry = {
             title: 'Two wobbliness values, side by side',
           }}
         />
+      </Section>
+
+      <Section id="per-component" title="One component at a time">
+        <p>
+          Motion is decided per component, in this order: the component&rsquo;s own{' '}
+          <code>motion</code> prop, then the nearest <code>LiquidMotion</code> or provider naming that
+          kind of component, then their <code>default</code>. Every moving element writes the answer on
+          itself as <code>data-liquid-motion</code>, so the springs and the stylesheet always agree.
+        </p>
+        <GuideTable
+          headers={['Where', 'Write', 'Reaches']}
+          rows={[
+            ['Provider', <code>{'motion={{ button: true }}'}</code>, 'The whole tree. A boolean still works and means every component.'],
+            [<code>LiquidMotion</code>, <code>{'value={true}'}</code>, 'Everything inside it. It renders no element and keeps every other provider setting.'],
+            ['Component', <code>{'motion={false}'}</code>, 'That component alone, never its children.'],
+          ]}
+        />
+        <DemoBlock
+          demo={{
+            code: `<LiquefyProvider motion={{ default: false, button: true }}>
+  <GlassCard title="Still">
+    <LiquidButton>Moves</LiquidButton>
+  </GlassCard>
+</LiquefyProvider>`,
+            description: 'Hover the card, then press the button: the card holds still and the button keeps its jelly.',
+            render: () => (
+              <LiquidMotion value={{ button: true, default: false }}>
+                <GlassCard title="Still">
+                  <LiquidButton>Moves</LiquidButton>
+                </GlassCard>
+              </LiquidMotion>
+            ),
+            title: 'A still card with a moving button',
+          }}
+        />
+        <p>
+          A map names components by kind — <code>button</code>, <code>iconButton</code>,{' '}
+          <code>card</code>, <code>surface</code>, <code>textField</code>, <code>tabs</code> and so on,
+          one name per component. A card does not fall back to <code>surface</code>: a name reaches
+          exactly the component it names. A boolean on <code>LiquidMotion</code> clears the names above
+          it; a map only replaces what it names.
+        </p>
+        <p>
+          A dialog moves in two ways, so it takes the parts separately. The close button and the
+          content keep their own settings.
+        </p>
+        <CodeBlock
+          code={`<LiquefyProvider
+  motion={{ button: true, default: false, dialog: { open: true } }}
+>
+  {/* Opens with its spring; the panel and the fields hold still. */}
+  <LiquidDialog open={open} onOpenChange={setOpen} title="Edit">…</LiquidDialog>
+</LiquefyProvider>`}
+        />
+        <p>
+          Something you build yourself can ask the same question with{' '}
+          <code>useLiquidMotion(kind?, own?)</code>, which follows the same order.
+        </p>
       </Section>
 
       <Section id="reduced" title="prefers-reduced-motion is your call">
@@ -121,9 +179,9 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
 }`}
         />
         <Callout title="Motion off is not motion missing">
-          With <code>motion={'{false}'}</code> the CSS transitions on colour, border and shadow remain. A
-          press still reads as a press, a switch still reads as flipped — the difference is that nothing
-          overshoots.{' '}
+          With <code>motion={'{false}'}</code> every state still changes — colour, border, shadow, the
+          switch&rsquo;s thumb — it just lands at once instead of travelling. A press still reads as a
+          press, a switch still reads as flipped; nothing overshoots.{' '}
           <a className="text-link" href="#/docs/accessibility">Accessibility<ArrowRightIcon size={14} /></a>
         </Callout>
       </Section>
