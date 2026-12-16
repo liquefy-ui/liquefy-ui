@@ -7,6 +7,8 @@
     --lq-easing: cubic-bezier(0.22, 1, 0.36, 1);
     --lq-text: #fafafa;
     --lq-muted: rgba(246, 246, 246, 0.74);
+    /* Filter only the scene behind overlays, leaving foreground accents intact. */
+    --lq-overlay-saturation: 0;
   }
 
   .lq-provider {
@@ -31,9 +33,6 @@
     --lq-glass-shade: rgba(0, 0, 0, 0.07);
     --lq-glass-soft: rgba(255, 255, 255, 0.06);
     --lq-muted: rgba(246, 246, 246, 0.74);
-    /* Desaturate only the scene behind dark overlays. Light glass resets
-       this to initial so each overlay uses its own var() fallback. */
-    --lq-overlay-saturation: 0;
     --lq-placeholder: rgba(241, 241, 241, 0.42);
     --lq-quiet-fill: transparent;
     --lq-quiet-line: rgba(255, 255, 255, 0.13);
@@ -60,35 +59,34 @@
   .lq-provider[data-liquid-theme='light'] {
     --lq-veil-floor: 0;
     --lq-clear-fill: rgba(255, 255, 255, 0.55);
-    --lq-clear-line: rgba(66, 85, 128, 0.22);
+    --lq-clear-line: rgba(84, 84, 84, 0.22);
     --lq-control-fill: transparent;
-    --lq-control-line: rgba(66, 85, 128, 0.24);
+    --lq-control-line: rgba(84, 84, 84, 0.24);
     --lq-control-hover-line: color-mix(in srgb, var(--lq-button-tint, var(--lq-accent)) 28%, rgba(255, 255, 255, 0.18));
-    --lq-dock-active: #17203a;
+    --lq-dock-active: #202020;
     --lq-dock-hover-fill: rgba(255, 255, 255, 0.015);
     --lq-dock-indicator-fill: transparent;
     --lq-field-fill: transparent;
     --lq-field-focus-fill: color-mix(in srgb, var(--lq-accent) 1.5%, transparent);
-    --lq-field-line: rgba(66, 85, 128, 0.24);
-    --lq-foreground: #12182a;
+    --lq-field-line: rgba(84, 84, 84, 0.24);
+    --lq-foreground: #181818;
     --lq-glass-bright: rgba(255, 255, 255, 0.56);
-    --lq-glass-shade: rgba(62, 91, 164, 0.07);
+    --lq-glass-shade: rgba(90, 90, 90, 0.07);
     --lq-glass-soft: rgba(255, 255, 255, 0.16);
-    --lq-muted: rgba(26, 35, 58, 0.62);
-    --lq-overlay-saturation: initial;
-    --lq-placeholder: rgba(28, 40, 68, 0.42);
+    --lq-muted: rgba(35, 35, 35, 0.62);
+    --lq-placeholder: rgba(40, 40, 40, 0.42);
     --lq-quiet-fill: transparent;
-    --lq-quiet-line: rgba(66, 85, 128, 0.16);
+    --lq-quiet-line: rgba(84, 84, 84, 0.16);
     --lq-regular-fill: rgba(255, 255, 255, 0.015);
-    --lq-regular-line: rgba(66, 85, 128, 0.26);
+    --lq-regular-line: rgba(84, 84, 84, 0.26);
     --lq-rim-bright: rgba(255, 255, 255, 0.94);
     --lq-rim-dim: rgba(255, 255, 255, 0.62);
     --lq-rim-mid: rgba(255, 255, 255, 0.4);
     --lq-rim-width: 1.6px;
-    --lq-shadow-color: rgba(42, 55, 91, 0.1);
-    --lq-solid-fill: rgb(239, 244, 255);
+    --lq-shadow-color: rgba(55, 55, 55, 0.1);
+    --lq-solid-fill: #f5f5f5;
     --lq-switch-fill: transparent;
-    --lq-switch-line: rgba(66, 85, 128, 0.24);
+    --lq-switch-line: rgba(84, 84, 84, 0.24);
     color: var(--lq-foreground);
     color-scheme: light;
   }
@@ -562,7 +560,7 @@
     box-shadow:
       inset 0 0.75px 0 var(--lq-glass-bright),
       inset 0 -1px 0 var(--lq-glass-shade),
-      0 5px 12px rgba(4, 9, 24, 0.08);
+      0 5px 12px rgba(0, 0, 0, 0.08);
     cursor: pointer;
     height: 32px;
     overflow: hidden;
@@ -603,7 +601,7 @@
     background: color-mix(in srgb, var(--lq-accent) 16%, rgba(255, 255, 255, 0.78));
     border: 1px solid rgba(255, 255, 255, 0.42);
     border-radius: 7px;
-    box-shadow: 0 2px 6px rgba(3, 8, 22, 0.18);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     display: block;
     height: 24px;
     position: relative;
@@ -617,7 +615,7 @@
   }
 
   .lq-switch[data-checked] .lq-switch__thumb {
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--lq-accent) 14%, rgba(3, 8, 22, 0.2));
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--lq-accent) 14%, rgba(0, 0, 0, 0.2));
     translate: 22px 0;
   }
 
@@ -702,10 +700,10 @@
   }
 
   .lq-slider__thumb {
-    background: linear-gradient(145deg, white, #dbe5f7);
+    background: linear-gradient(145deg, white, #e5e5e5);
     border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 50%;
-    box-shadow: 0 4px 12px rgba(3, 8, 22, 0.4);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     height: 21px;
     /* `scale` rather than `transform`, so the squish composes with the
        `translate` Base UI sets to centre the thumb on its value. */
@@ -1061,35 +1059,34 @@
     .lq-provider[data-liquid-theme='system'] {
       --lq-veil-floor: 0;
       --lq-clear-fill: rgba(255, 255, 255, 0.55);
-      --lq-clear-line: rgba(66, 85, 128, 0.22);
+      --lq-clear-line: rgba(84, 84, 84, 0.22);
       --lq-control-fill: transparent;
-      --lq-control-line: rgba(66, 85, 128, 0.24);
+      --lq-control-line: rgba(84, 84, 84, 0.24);
       --lq-control-hover-line: color-mix(in srgb, var(--lq-button-tint, var(--lq-accent)) 28%, rgba(255, 255, 255, 0.18));
-      --lq-dock-active: #17203a;
+      --lq-dock-active: #202020;
       --lq-dock-hover-fill: rgba(255, 255, 255, 0.015);
       --lq-dock-indicator-fill: transparent;
       --lq-field-fill: transparent;
       --lq-field-focus-fill: color-mix(in srgb, var(--lq-accent) 1.5%, transparent);
-      --lq-field-line: rgba(66, 85, 128, 0.24);
-      --lq-foreground: #12182a;
+      --lq-field-line: rgba(84, 84, 84, 0.24);
+      --lq-foreground: #181818;
       --lq-glass-bright: rgba(255, 255, 255, 0.56);
-      --lq-glass-shade: rgba(62, 91, 164, 0.07);
+      --lq-glass-shade: rgba(90, 90, 90, 0.07);
       --lq-glass-soft: rgba(255, 255, 255, 0.16);
-      --lq-muted: rgba(26, 35, 58, 0.62);
-      --lq-overlay-saturation: initial;
-      --lq-placeholder: rgba(28, 40, 68, 0.42);
+      --lq-muted: rgba(35, 35, 35, 0.62);
+      --lq-placeholder: rgba(40, 40, 40, 0.42);
       --lq-quiet-fill: transparent;
-      --lq-quiet-line: rgba(66, 85, 128, 0.16);
+      --lq-quiet-line: rgba(84, 84, 84, 0.16);
       --lq-regular-fill: rgba(255, 255, 255, 0.015);
-      --lq-regular-line: rgba(66, 85, 128, 0.26);
+      --lq-regular-line: rgba(84, 84, 84, 0.26);
       --lq-rim-bright: rgba(255, 255, 255, 0.94);
       --lq-rim-dim: rgba(255, 255, 255, 0.62);
       --lq-rim-mid: rgba(255, 255, 255, 0.4);
       --lq-rim-width: 1.6px;
-      --lq-shadow-color: rgba(42, 55, 91, 0.1);
-      --lq-solid-fill: rgb(239, 244, 255);
+      --lq-shadow-color: rgba(55, 55, 55, 0.1);
+      --lq-solid-fill: #f5f5f5;
       --lq-switch-fill: transparent;
-      --lq-switch-line: rgba(66, 85, 128, 0.24);
+      --lq-switch-line: rgba(84, 84, 84, 0.24);
       color: var(--lq-foreground);
       color-scheme: light;
     }
@@ -2329,7 +2326,7 @@
     background: color-mix(in srgb, var(--lq-foreground) 7%, transparent);
     border: 1px solid var(--lq-control-line);
     border-radius: 999px;
-    box-shadow: inset 0 1px 2px rgba(3, 8, 22, 0.14);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
     display: block;
     height: 9px;
     overflow: hidden;
@@ -3602,13 +3599,8 @@
 
 @layer liquefy-ui {
   /* ---------- Light-mode glass for data surfaces ----------
-     On a light background a near-white rim just vanishes, so simply stripping
-     the highlights left Table/Accordion/Card/List looking flat and washed-out
-     ("whitish"), not glassy. Give them REAL frosted glass instead: a soft
-     backdrop blur + heavy saturation pulls the tinted page through them so the
-     body reads as cool glass rather than milk, and a crisp edge defines the
-     pane. The lens stays off (that was the "mirror"), and dark mode is
-     untouched. */
+     A neutral hairline keeps the rim visible against white. The pane still
+     picks up the page through the frosted backdrop. */
   .lq-provider[data-liquid-theme='light'] .lq-card,
   .lq-provider[data-liquid-theme='light'] .lq-accordion,
   .lq-provider[data-liquid-theme='light'] .lq-table-container,
@@ -3619,10 +3611,8 @@
     --lq-glow: 0.1;
     --lq-glass-bright: rgba(255, 255, 255, 0.5);
     --lq-glass-soft: rgba(255, 255, 255, 0.1);
-    --lq-glass-shade: rgba(62, 91, 164, 0.14);
-    /* On a pale background the pane is defined by its edge, not its body — a
-       crisp cool hairline + specular rim is what reads as glass here. */
-    --lq-line: color-mix(in srgb, var(--lq-accent) 24%, rgba(66, 85, 128, 0.42));
+    --lq-glass-shade: rgba(90, 90, 90, 0.14);
+    --lq-line: color-mix(in srgb, var(--lq-accent) 24%, rgba(84, 84, 84, 0.42));
   }
 
   .lq-provider[data-liquid-theme='light'] .lq-card > .lq-surface__edge,
@@ -3634,7 +3624,7 @@
 
   /* Alert follows the same light-mode recipe: dial back the milky white top
      highlight, add a touch more frost, and give the neutral (info) edge the
-     same crisp cool hairline as the data surfaces. */
+     same neutral hairline as the data surfaces. */
   .lq-provider[data-liquid-theme='light'] .lq-alert {
     --lq-glass-bright: rgba(255, 255, 255, 0.32);
     -webkit-backdrop-filter: blur(9px) saturate(1.7) var(--lq-lens, );
@@ -3642,7 +3632,7 @@
   }
 
   .lq-provider[data-liquid-theme='light'] .lq-alert[data-severity='info'] {
-    border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(66, 85, 128, 0.4));
+    border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(84, 84, 84, 0.4));
   }
 
   /* ---------- Light-mode panels ----------
@@ -3655,7 +3645,7 @@
      it does on every other light surface, where it only ever reads as haze. */
   .lq-provider[data-liquid-theme='light'] .lq-dialog__backdrop,
   .lq-provider[data-liquid-theme='light'] .lq-drawer__backdrop {
-    background: rgba(24, 33, 60, 0.18);
+    background: rgba(33, 33, 33, 0.18);
   }
 
   .lq-provider[data-liquid-theme='light'] .lq-dialog__surface,
@@ -3667,7 +3657,7 @@
   @media (prefers-color-scheme: light) {
     .lq-provider[data-liquid-theme='system'] .lq-dialog__backdrop,
     .lq-provider[data-liquid-theme='system'] .lq-drawer__backdrop {
-      background: rgba(24, 33, 60, 0.18);
+      background: rgba(33, 33, 33, 0.18);
     }
 
     .lq-provider[data-liquid-theme='system'] .lq-dialog__surface,
@@ -3686,8 +3676,8 @@
       --lq-glow: 0.1;
       --lq-glass-bright: rgba(255, 255, 255, 0.5);
       --lq-glass-soft: rgba(255, 255, 255, 0.1);
-      --lq-glass-shade: rgba(62, 91, 164, 0.14);
-      --lq-line: color-mix(in srgb, var(--lq-accent) 24%, rgba(66, 85, 128, 0.42));
+      --lq-glass-shade: rgba(90, 90, 90, 0.14);
+      --lq-line: color-mix(in srgb, var(--lq-accent) 24%, rgba(84, 84, 84, 0.42));
     }
 
     .lq-provider[data-liquid-theme='system'] .lq-card > .lq-surface__edge,
@@ -3704,7 +3694,7 @@
     }
 
     .lq-provider[data-liquid-theme='system'] .lq-alert[data-severity='info'] {
-      border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(66, 85, 128, 0.4));
+      border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(84, 84, 84, 0.4));
     }
   }
 }

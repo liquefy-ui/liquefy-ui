@@ -9,10 +9,9 @@
 }
 
 :root[data-theme] .app.template-page[data-liquid-theme='light'] {
-  --lq-solid-fill: #e8e8ed;
-  --lq-foreground: #1d1d1f;
-  --lq-muted: rgba(29, 29, 31, 0.7);
-  --lq-placeholder: rgba(29, 29, 31, 0.46);
+  --lq-foreground: #1d1d1d;
+  --lq-muted: rgba(29, 29, 29, 0.7);
+  --lq-placeholder: rgba(29, 29, 29, 0.46);
   --lq-clear-fill: rgba(255, 255, 255, 0.46);
   --lq-clear-line: rgba(255, 255, 255, 0.72);
   --lq-glass-bright: rgba(255, 255, 255, 0.95);

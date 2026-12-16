@@ -24,7 +24,7 @@ const SHARPNESS = 24
 /** Marching-squares step for the outline, in pixels. */
 const GRID_STEP = 4
 const FROST = 'blur(1.5px) saturate(1.4) brightness(1.05)'
-const SOLID = 'var(--lq-solid-fill, rgb(239, 244, 255))'
+const SOLID = 'var(--lq-solid-fill, #f5f5f5)'
 /** `.lq-button`'s cast shadow, `0 8px 20px`: a blur radius of 20px is a σ of 10. */
 const SHADOW_BLUR = 10
 const SHADOW_DROP = 8
@@ -106,7 +106,7 @@ const addDressing = (
   add('feOffset', { dy: String(SHADOW_DROP), in: 'lq-shadow-blur', result: 'lq-shadow-drop' })
   add('feFlood', {
     result: 'lq-shadow-color',
-    style: 'flood-color: var(--lq-shadow-color, rgba(4, 9, 24, 0.14)); flood-opacity: 0.4',
+    style: 'flood-color: var(--lq-shadow-color, rgba(0, 0, 0, 0.14)); flood-opacity: 0.4',
   })
   add('feComposite', { in: 'lq-shadow-color', in2: 'lq-shadow-drop', operator: 'in', result: 'lq-shadow-cast' })
   add('feComposite', { in: 'lq-shadow-cast', in2: mask, operator: 'out', result: 'lq-shadow' })
@@ -140,7 +140,7 @@ const addDressing = (
     add('feComposite', { in: `lq-${name}-color`, in2: `lq-${name}-band`, operator: 'in', result: `lq-${name}` })
   }
   inset('1', 'var(--lq-glass-bright, rgba(255, 255, 255, 0.32))', 'sheen')
-  inset('-1', 'var(--lq-glass-shade, rgba(73, 111, 209, 0.07))', 'shade')
+  inset('-1', 'var(--lq-glass-shade, rgba(0, 0, 0, 0.07))', 'shade')
 
   return { edges: ['lq-rim', 'lq-sheen', 'lq-shade'], shadow: 'lq-shadow', shadowBlur }
 }

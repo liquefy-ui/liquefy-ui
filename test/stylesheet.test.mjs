@@ -28,15 +28,18 @@ const zIndexOf = (selector) => {
   return Number(found[1])
 }
 
-describe('neutral dark glass', () => {
-  it('removes colour from the backdrop while keeping the foreground and light theme in colour', () => {
-    const dark = blockOf('.lq-provider')
-    expect(dark).toContain('--lq-solid-fill: #303030;')
-    expect(dark).toContain('--lq-overlay-saturation: 0;')
+describe('neutral glass', () => {
+  it('uses neutral fills and desaturates the backdrop in both themes', () => {
+    expect(blockOf(':root')).toContain('--lq-overlay-saturation: 0;')
+    expect(blockOf('.lq-provider')).toContain('--lq-solid-fill: #303030;')
     for (const theme of ['light', 'system']) {
       const light = blockOf(`.lq-provider[data-liquid-theme='${theme}']`)
-      expect(light).toContain('--lq-overlay-saturation: initial;')
-      expect(light).toContain('--lq-solid-fill: rgb(239, 244, 255);')
+      expect(light).toContain('--lq-solid-fill: #f5f5f5;')
+      expect(light).not.toContain('--lq-overlay-saturation:')
+      expect(light).toContain('--lq-foreground: #181818;')
+      for (const [, r, g, b] of light.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)) {
+        expect([r, g, b]).toEqual([r, r, r])
+      }
     }
   })
 

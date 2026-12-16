@@ -66,23 +66,22 @@
 --------------------------------------------------------------------------- */
 
 :root[data-theme='light'] .lq-provider:is([data-liquid-theme='light'], [data-liquid-theme='system']) {
-  --lq-clear-line: rgba(11, 11, 20, 0.13);
-  --lq-control-line: rgba(11, 11, 20, 0.15);
-  --lq-dock-active: #0b0b0f;
-  --lq-field-line: rgba(11, 11, 20, 0.14);
-  --lq-foreground: #0b0b0f;
+  --lq-clear-line: rgba(11, 11, 11, 0.13);
+  --lq-control-line: rgba(11, 11, 11, 0.15);
+  --lq-dock-active: #0b0b0b;
+  --lq-field-line: rgba(11, 11, 11, 0.14);
+  --lq-foreground: #0b0b0b;
   --lq-glass-bright: rgba(255, 255, 255, 0.72);
-  --lq-glass-shade: rgba(11, 11, 20, 0.05);
+  --lq-glass-shade: rgba(11, 11, 11, 0.05);
   --lq-glass-soft: rgba(255, 255, 255, 0.42);
-  --lq-muted: rgba(11, 11, 15, 0.62);
-  --lq-overlay-saturation: initial;
-  --lq-placeholder: rgba(11, 11, 15, 0.42);
-  --lq-quiet-line: rgba(11, 11, 20, 0.1);
-  --lq-regular-line: rgba(11, 11, 20, 0.15);
-  --lq-shadow-color: rgba(12, 12, 22, 0.09);
-  --lq-solid-fill: #ffffff;
-  --lq-switch-line: rgba(11, 11, 20, 0.15);
-  --lq-text: #0b0b0f;
+  --lq-muted: rgba(11, 11, 11, 0.62);
+  --lq-placeholder: rgba(11, 11, 11, 0.42);
+  --lq-quiet-line: rgba(11, 11, 11, 0.1);
+  --lq-regular-line: rgba(11, 11, 11, 0.15);
+  --lq-shadow-color: rgba(12, 12, 12, 0.09);
+  --lq-solid-fill: #f5f5f5;
+  --lq-switch-line: rgba(11, 11, 11, 0.15);
+  --lq-text: var(--lq-foreground);
 }
 
 :root[data-theme='dark'] .lq-provider:is([data-liquid-theme='dark'], [data-liquid-theme='system']) {
@@ -95,7 +94,6 @@
   --lq-glass-shade: rgba(0, 0, 0, 0.3);
   --lq-glass-soft: rgba(255, 255, 255, 0.05);
   --lq-muted: rgba(246, 246, 246, 0.74);
-  --lq-overlay-saturation: 0;
   --lq-placeholder: rgba(246, 246, 246, 0.4);
   --lq-quiet-line: rgba(255, 255, 255, 0.1);
   --lq-regular-line: rgba(255, 255, 255, 0.14);
@@ -105,18 +103,17 @@
   --lq-text: var(--lq-foreground);
 }
 
-/* Cards, lists, tables and accordions carry their own light-mode recipe with a
-   cool hairline, which reads as lavender against white. Same recipe, neutral. */
+/* Use a lighter hairline for the white docs canvas. */
 :root[data-theme='light'] .lq-provider:is([data-liquid-theme='light'], [data-liquid-theme='system']) :is(
   .lq-card, .lq-accordion, .lq-table-container, .lq-list
 ):where(:not(.template-page *)) {
-  --lq-glass-shade: rgba(11, 11, 20, 0.08);
-  --lq-line: color-mix(in srgb, var(--lq-accent) 18%, rgba(11, 11, 20, 0.17));
+  --lq-glass-shade: rgba(11, 11, 11, 0.08);
+  --lq-line: color-mix(in srgb, var(--lq-accent) 18%, rgba(11, 11, 11, 0.17));
   --lq-saturate: 1.25;
 }
 
 :root[data-theme='light'] .lq-provider:is([data-liquid-theme='light'], [data-liquid-theme='system']) .lq-alert[data-severity='info'] {
-  border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(11, 11, 20, 0.17));
+  border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(11, 11, 11, 0.17));
 }
 
 /* A switch on a white page needs a visible thumb and a filled track; on black it
@@ -124,8 +121,8 @@
 :root[data-theme='light'] .lq-provider:is([data-liquid-theme='light'], [data-liquid-theme='system']) :is(
   .lq-switch__thumb, .lq-checkbox__box, .lq-radio__control
 ) {
-  border-color: rgba(11, 11, 20, 0.2);
-  box-shadow: 0 1px 3px rgba(11, 11, 20, 0.18);
+  border-color: rgba(11, 11, 11, 0.2);
+  box-shadow: 0 1px 3px rgba(11, 11, 11, 0.18);
 }
 
 :root[data-theme='light'] .lq-provider:is([data-liquid-theme='light'], [data-liquid-theme='system']) .lq-switch__thumb {
@@ -133,8 +130,8 @@
 }
 
 :root[data-theme='light'] .lq-provider:is([data-liquid-theme='light'], [data-liquid-theme='system']) .lq-switch[data-checked='true'] {
-  background: color-mix(in srgb, var(--lq-accent) 34%, rgba(11, 11, 20, 0.14));
-  border-color: color-mix(in srgb, var(--lq-accent) 55%, rgba(11, 11, 20, 0.2));
+  background: color-mix(in srgb, var(--lq-accent) 34%, rgba(11, 11, 11, 0.14));
+  border-color: color-mix(in srgb, var(--lq-accent) 55%, rgba(11, 11, 11, 0.2));
 }
 
 :root[data-theme='dark'] .lq-provider:is([data-liquid-theme='dark'], [data-liquid-theme='system']) .lq-switch[data-checked='true'] {
