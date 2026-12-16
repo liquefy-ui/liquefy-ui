@@ -85,7 +85,7 @@ const HIGHLIGHT_DANGER = 'color-mix(in srgb, #ff5d73 22%, transparent)'
 const SCRIM: CSSProperties = {
   WebkitBackdropFilter: 'blur(7px) saturate(0.86)',
   backdropFilter: 'blur(7px) saturate(0.86)',
-  background: 'rgba(2, 5, 16, 0.42)',
+  background: 'rgba(0, 0, 0, 0.42)',
   inset: 0,
   opacity: 0,
   pointerEvents: 'auto',
@@ -113,7 +113,7 @@ const viewportSize = () => {
 
 const shadowOf = (amount: number): string => amount <= 0.001
   ? ''
-  : `0 ${px(20 * amount)} ${px(48 * amount)} color-mix(in srgb, var(--lq-shadow-color, rgba(4, 9, 24, 0.28)) ${(amount * 140).toFixed(1)}%, transparent)`
+  : `0 ${px(20 * amount)} ${px(48 * amount)} color-mix(in srgb, var(--lq-shadow-color, rgba(0, 0, 0, 0.28)) ${(amount * 140).toFixed(1)}%, transparent)`
 
 type Placement = { layout: ContextMenuLayout; rest: ContextMenuRect }
 

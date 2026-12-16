@@ -28,6 +28,35 @@ const zIndexOf = (selector) => {
   return Number(found[1])
 }
 
+describe('neutral dark glass', () => {
+  it('removes colour from the backdrop while keeping the foreground and light theme in colour', () => {
+    const dark = blockOf('.lq-provider')
+    expect(dark).toContain('--lq-solid-fill: #303030;')
+    expect(dark).toContain('--lq-overlay-saturation: 0;')
+    for (const theme of ['light', 'system']) {
+      const light = blockOf(`.lq-provider[data-liquid-theme='${theme}']`)
+      expect(light).toContain('--lq-overlay-saturation: initial;')
+      expect(light).toContain('--lq-solid-fill: rgb(239, 244, 255);')
+    }
+  })
+
+  it('keeps the blur and translucent mix on each overlay', () => {
+    for (const [selector, blur, fill] of [
+      ['.lq-popover', 14, 72],
+      ['.lq-tooltip__bubble', 10, 62],
+      ['.lq-toast', 16, 52],
+    ]) {
+      const block = blockOf(selector)
+      expect(block).toContain(`backdrop-filter: blur(${blur}px) saturate(var(--lq-overlay-saturation,`)
+      expect(block).toContain(`${fill}%, transparent)`)
+    }
+    expect(blockOf('.lq-popover')).toContain('var(--lq-solid-fill, #303030)')
+    const panel = blockOf('.lq-surface.lq-drawer__surface')
+    expect(panel).toContain('--lq-saturate: var(--lq-overlay-saturation, 1.7);')
+    expect(panel).toContain('var(--lq-solid-fill) 58%, transparent)')
+  })
+})
+
 describe('width floors', () => {
   // 200px is the select's comfortable default, not a requirement: three filters
   // side by side in a 430px phone column have ~138px each, and a floor that

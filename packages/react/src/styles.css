@@ -5,8 +5,8 @@
     --lq-radius-default: 18px;
     --lq-duration: 420ms;
     --lq-easing: cubic-bezier(0.22, 1, 0.36, 1);
-    --lq-text: #f8faff;
-    --lq-muted: rgba(242, 246, 255, 0.66);
+    --lq-text: #fafafa;
+    --lq-muted: rgba(246, 246, 246, 0.74);
   }
 
   .lq-provider {
@@ -26,12 +26,15 @@
     --lq-field-fill: transparent;
     --lq-field-focus-fill: color-mix(in srgb, var(--lq-accent) 2%, transparent);
     --lq-field-line: rgba(255, 255, 255, 0.13);
-    --lq-foreground: #f8faff;
+    --lq-foreground: #fafafa;
     --lq-glass-bright: rgba(255, 255, 255, 0.32);
-    --lq-glass-shade: rgba(73, 111, 209, 0.07);
+    --lq-glass-shade: rgba(0, 0, 0, 0.07);
     --lq-glass-soft: rgba(255, 255, 255, 0.06);
-    --lq-muted: rgba(242, 246, 255, 0.66);
-    --lq-placeholder: rgba(235, 241, 255, 0.42);
+    --lq-muted: rgba(246, 246, 246, 0.74);
+    /* Desaturate only the scene behind dark overlays. Light glass resets
+       this to initial so each overlay uses its own var() fallback. */
+    --lq-overlay-saturation: 0;
+    --lq-placeholder: rgba(241, 241, 241, 0.42);
     --lq-quiet-fill: transparent;
     --lq-quiet-line: rgba(255, 255, 255, 0.13);
     --lq-regular-fill: rgba(255, 255, 255, 0.012);
@@ -40,8 +43,8 @@
     --lq-rim-dim: rgba(255, 255, 255, 0.7);
     --lq-rim-mid: rgba(255, 255, 255, 0.55);
     --lq-rim-width: 1.6px;
-    --lq-shadow-color: rgba(4, 9, 24, 0.14);
-    --lq-solid-fill: rgb(30, 38, 60);
+    --lq-shadow-color: rgba(0, 0, 0, 0.14);
+    --lq-solid-fill: #303030;
     --lq-switch-fill: transparent;
     --lq-switch-line: rgba(255, 255, 255, 0.14);
     color: var(--lq-text);
@@ -72,6 +75,7 @@
     --lq-glass-shade: rgba(62, 91, 164, 0.07);
     --lq-glass-soft: rgba(255, 255, 255, 0.16);
     --lq-muted: rgba(26, 35, 58, 0.62);
+    --lq-overlay-saturation: initial;
     --lq-placeholder: rgba(28, 40, 68, 0.42);
     --lq-quiet-fill: transparent;
     --lq-quiet-line: rgba(66, 85, 128, 0.16);
@@ -848,7 +852,7 @@
   .lq-dialog__backdrop {
     -webkit-backdrop-filter: blur(7px) saturate(0.86) var(--lq-lens, );
     backdrop-filter: blur(7px) saturate(0.86) var(--lq-lens, );
-    background: rgba(2, 5, 16, 0.42);
+    background: rgba(0, 0, 0, 0.42);
     inset: 0;
     position: fixed;
     transition: opacity 320ms ease;
@@ -1072,6 +1076,7 @@
       --lq-glass-shade: rgba(62, 91, 164, 0.07);
       --lq-glass-soft: rgba(255, 255, 255, 0.16);
       --lq-muted: rgba(26, 35, 58, 0.62);
+      --lq-overlay-saturation: initial;
       --lq-placeholder: rgba(28, 40, 68, 0.42);
       --lq-quiet-fill: transparent;
       --lq-quiet-line: rgba(66, 85, 128, 0.16);
@@ -1144,15 +1149,15 @@
        88  tooltip
        90  toast viewport                                                    */
   .lq-popover {
-    -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(1.04) var(--lq-lens, );
-    backdrop-filter: blur(14px) saturate(1.5) brightness(1.04) var(--lq-lens, );
-    background: color-mix(in srgb, var(--lq-solid-fill, rgb(30, 38, 60)) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(var(--lq-overlay-saturation, 1.5)) brightness(1.04) var(--lq-lens, );
+    backdrop-filter: blur(14px) saturate(var(--lq-overlay-saturation, 1.5)) brightness(1.04) var(--lq-lens, );
+    background: color-mix(in srgb, var(--lq-solid-fill, #303030) 72%, transparent);
     border: 1px solid var(--lq-regular-line, rgba(255, 255, 255, 0.18));
     border-radius: 14px;
     box-shadow:
-      0 18px 44px var(--lq-shadow-color, rgba(4, 9, 24, 0.28)),
+      0 18px 44px var(--lq-shadow-color, rgba(0, 0, 0, 0.28)),
       inset 0 1px 0 var(--lq-glass-bright, rgba(255, 255, 255, 0.32)),
-      inset 0 -1px 0 var(--lq-glass-shade, rgba(73, 111, 209, 0.07));
+      inset 0 -1px 0 var(--lq-glass-shade, rgba(0, 0, 0, 0.07));
     padding: 5px;
     z-index: 85;
     animation: lq-popover-in 420ms cubic-bezier(0.16, 1.35, 0.3, 1) both;
@@ -1207,7 +1212,7 @@
   .lq-surface.lq-dialog__surface,
   .lq-surface.lq-drawer__surface {
     --lq-blur: calc(20px + var(--lq-frost, 0px));
-    --lq-saturate: 1.7;
+    --lq-saturate: var(--lq-overlay-saturation, 1.7);
     --lq-brighten: 1.06;
     --lq-glow: 0.5;
     --lq-fill: color-mix(in srgb, var(--lq-solid-fill) 58%, transparent);
@@ -2044,8 +2049,8 @@
   }
 
   .lq-tooltip__bubble {
-    -webkit-backdrop-filter: blur(10px) saturate(1.4) var(--lq-lens, );
-    backdrop-filter: blur(10px) saturate(1.4) var(--lq-lens, );
+    -webkit-backdrop-filter: blur(10px) saturate(var(--lq-overlay-saturation, 1.4)) var(--lq-lens, );
+    backdrop-filter: blur(10px) saturate(var(--lq-overlay-saturation, 1.4)) var(--lq-lens, );
     background: color-mix(in srgb, var(--lq-solid-fill) 62%, transparent);
     border: 1px solid var(--lq-regular-line);
     border-radius: 10px;
@@ -2790,8 +2795,8 @@
   .lq-toast {
     --lq-toast-tint: #7fb2ff;
     animation: lq-toast-in 560ms cubic-bezier(0.16, 1.35, 0.3, 1) both;
-    -webkit-backdrop-filter: blur(16px) saturate(1.5) brightness(1.04) var(--lq-lens, );
-    backdrop-filter: blur(16px) saturate(1.5) brightness(1.04) var(--lq-lens, );
+    -webkit-backdrop-filter: blur(16px) saturate(var(--lq-overlay-saturation, 1.5)) brightness(1.04) var(--lq-lens, );
+    backdrop-filter: blur(16px) saturate(var(--lq-overlay-saturation, 1.5)) brightness(1.04) var(--lq-lens, );
     background: color-mix(in srgb, var(--lq-solid-fill) 52%, transparent);
     border: 1px solid color-mix(in srgb, var(--lq-toast-tint) 30%, rgba(255, 255, 255, 0.12));
     border-radius: 15px;
@@ -3239,7 +3244,7 @@
   .lq-drawer__backdrop {
     -webkit-backdrop-filter: blur(6px) saturate(0.88) var(--lq-lens, );
     backdrop-filter: blur(6px) saturate(0.88) var(--lq-lens, );
-    background: rgba(2, 5, 16, 0.4);
+    background: rgba(0, 0, 0, 0.4);
     inset: 0;
     position: fixed;
     transition: opacity 320ms ease;
