@@ -17,7 +17,7 @@ export type LiquidDialogProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & 
   description?: ReactNode
   /**
    * Whether the dialog moves, over what the provider or `LiquidMotion` says:
-   * a boolean for both, or `{ open, surface }` for the spring it opens with
+   * a boolean for both, or `{ open, surface }` for the opening animation
    * and the jelly of its panel separately. The close button and the content
    * follow their own settings.
    */
@@ -42,15 +42,16 @@ export const LiquidDialog = ({
 }: LiquidDialogProps) => {
   const portalContainer = useLiquefyPortalContainer()
   const resolvedMotion = useLiquidDialogMotion(motion)
+  const openingMotion = motionAttribute(resolvedMotion.open)
   const root = useLiquidStyles('lq-dialog', { className, style, styles })
 
   return (
     <Dialog.Root onOpenChange={(next) => onOpenChange(next)} open={open}>
       <Dialog.Portal container={portalContainer ?? undefined}>
-        <Dialog.Backdrop className="lq-dialog__backdrop" />
+        <Dialog.Backdrop className="lq-dialog__backdrop" data-liquid-motion={openingMotion} />
         <Dialog.Popup
           className={root.className}
-          data-liquid-motion={motionAttribute(resolvedMotion.open)}
+          data-liquid-motion={openingMotion}
           style={root.style}
           {...props}
         >

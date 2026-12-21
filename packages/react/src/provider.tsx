@@ -32,8 +32,8 @@ export type LiquidMotionKind =
   | 'textField'
 
 /**
- * A dialog moves in two separate ways: the spring it opens with, and the
- * jelly of the panel under the pointer. A part left out follows the setting
+ * A dialog has separate settings for its opening animation and the jelly
+ * of the panel under the pointer. A part left out follows the setting
  * one level up.
  */
 export type LiquidDialogMotion = {
