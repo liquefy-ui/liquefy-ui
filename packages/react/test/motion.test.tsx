@@ -178,10 +178,24 @@ describe('compound components', () => {
       </LiquefyProvider>,
     )
     expect(motionOf(document.querySelector('.lq-dialog'))).toBe('on')
+    expect(motionOf(document.querySelector('.lq-dialog__backdrop'))).toBe('on')
     expect(motionOf(document.querySelector('.lq-dialog__surface'))).toBe('off')
     // The close button and the content keep their own settings.
     expect(motionOf(screen.getByRole('button', { name: 'Close' }))).toBe('on')
     expect(motionOf(document.querySelector('.lq-text-field__control'))).toBe('off')
+  })
+
+  it('can skip the entrance while keeping the panel interactive', () => {
+    render(
+      <LiquefyProvider>
+        <LiquidDialog motion={{ open: false }} onOpenChange={() => {}} open title="Edit">
+          Body
+        </LiquidDialog>
+      </LiquefyProvider>,
+    )
+    expect(motionOf(document.querySelector('.lq-dialog'))).toBe('off')
+    expect(motionOf(document.querySelector('.lq-dialog__backdrop'))).toBe('off')
+    expect(motionOf(document.querySelector('.lq-dialog__surface'))).toBe('on')
   })
 
   it('takes a part of the dialog from its own prop over the provider', () => {
