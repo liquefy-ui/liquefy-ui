@@ -1,5 +1,11 @@
 # @liquefy-ui/react
 
+## 1.4.1
+
+### Patch Changes
+
+- 4c7abe1: Give LiquidDialog a single, gentle lift on open. The heading and body follow the glass surface into place without repeated zooming.
+
 ## 1.4.0
 
 ### Minor Changes
