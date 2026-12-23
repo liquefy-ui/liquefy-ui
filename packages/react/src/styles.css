@@ -3325,8 +3325,13 @@
      `auto` — the surface then grows to its content and nothing scrolls, which
      puts the end of a tall panel past the bottom of the screen. Stretching it
      as a flex item gives it the clamped height, and `min-height: 0` lets it
-     become shorter than its content so `overflow` has something to do. */
+     become shorter than its content so `overflow` has something to do.
+     Its lower corners sit on the screen's edge and are square. The surface's
+     radius is one length, because the squish is added to it in calc(), so the
+     two corners are squared here rather than in the radius it is given. */
   .lq-drawer[data-side='bottom'] .lq-drawer__surface {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
     flex: 1;
     height: auto;
     min-height: 0;

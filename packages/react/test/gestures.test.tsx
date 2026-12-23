@@ -130,6 +130,98 @@ describe('drawer flick', () => {
   })
 })
 
+/**
+ * A touch that moves over a panel that scrolls is the browser's to take: it
+ * fires pointercancel on the first move and the pointerup above never comes.
+ * The drawer keeps it by cancelling the touchmove, and only a move headed for
+ * its own edge from somewhere that cannot scroll that way. `fireEvent` returns
+ * false when the event was cancelled.
+ */
+describe('drawer flick by touch', () => {
+  const touchDown = (target: Element, at: { x: number; y: number }) => {
+    fireEvent.pointerDown(target, { clientX: at.x, clientY: at.y, pointerType: 'touch' })
+  }
+  const touchMove = (target: Element, at: { x: number; y: number }, fingers = 1) =>
+    fireEvent.touchMove(target, {
+      touches: Array.from({ length: fingers }, () => ({ clientX: at.x, clientY: at.y })),
+    })
+
+  it('keeps a move towards the edge from the browser, so the flick reaches its end', () => {
+    const { onOpenChange, panel } = drawer()
+    const surface = panel.querySelector('.lq-drawer__surface') as HTMLElement
+
+    touchDown(surface, { x: 40, y: 100 })
+    expect(touchMove(surface, { x: 40, y: 120 })).toBe(false)
+    expect(touchMove(surface, { x: 40, y: 200 })).toBe(false)
+    fireEvent.pointerUp(surface, { clientX: 40, clientY: 220, pointerType: 'touch' })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('leaves a move away from the edge to the content, which scrolls', () => {
+    const { onOpenChange, panel } = drawer()
+    const surface = panel.querySelector('.lq-drawer__surface') as HTMLElement
+
+    touchDown(surface, { x: 40, y: 220 })
+    expect(touchMove(surface, { x: 40, y: 200 })).toBe(true)
+    // Decided once: turning back towards the edge later is still a scroll.
+    expect(touchMove(surface, { x: 40, y: 300 })).toBe(true)
+    fireEvent.pointerUp(surface, { clientX: 40, clientY: 300, pointerType: 'touch' })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('leaves a move across the edge alone', () => {
+    const { panel } = drawer()
+    touchDown(panel, { x: 40, y: 100 })
+    expect(touchMove(panel, { x: 100, y: 110 })).toBe(true)
+  })
+
+  it('waits for the finger to have gone somewhere before deciding', () => {
+    const { panel } = drawer()
+    touchDown(panel, { x: 40, y: 100 })
+    expect(touchMove(panel, { x: 40, y: 102 })).toBe(true)
+    expect(touchMove(panel, { x: 40, y: 120 })).toBe(false)
+  })
+
+  it('leaves content that can still scroll that way to scroll', () => {
+    const { panel } = drawer()
+    const surface = panel.querySelector('.lq-drawer__surface') as HTMLElement
+    Object.defineProperty(surface, 'scrollTop', { configurable: true, value: 120 })
+
+    touchDown(surface, { x: 40, y: 100 })
+    expect(touchMove(surface, { x: 40, y: 140 })).toBe(true)
+  })
+
+  it('leaves a pinch alone', () => {
+    const { panel } = drawer()
+    touchDown(panel, { x: 40, y: 100 })
+    expect(touchMove(panel, { x: 40, y: 140 }, 2)).toBe(true)
+  })
+
+  it('does nothing to the touch when the gesture is turned off', () => {
+    const { panel } = drawer({ swipeToClose: false })
+    touchDown(panel, { x: 40, y: 100 })
+    expect(touchMove(panel, { x: 40, y: 140 })).toBe(true)
+  })
+
+  it('keeps a side panel flicked towards its own edge', () => {
+    const { onOpenChange, panel } = drawer({ side: 'left' })
+    touchDown(panel, { x: 260, y: 40 })
+    expect(touchMove(panel, { x: 220, y: 40 })).toBe(false)
+    fireEvent.pointerUp(panel, { clientX: 100, clientY: 40, pointerType: 'touch' })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+})
+
+// The stylesheet adds the squish to this in calc(), where a list of four
+// corners is invalid and leaves the panel with no radius at all.
+describe('drawer corners', () => {
+  it('gives the bottom panel one radius length', () => {
+    const { panel } = drawer()
+    const surface = panel.querySelector('.lq-drawer__surface') as HTMLElement
+    expect(surface.style.getPropertyValue('--lq-radius')).toBe('26px')
+  })
+})
+
 describe('select open state', () => {
   it('reports the popup opening and closing', async () => {
     const onOpenChange = vi.fn()

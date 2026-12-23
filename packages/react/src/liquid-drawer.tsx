@@ -1,5 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog'
-import { useRef, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useRef, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react'
 import { XGlyph } from './internal-glyphs'
 import { LiquidSurface } from './liquid-surface'
 import { useLiquidMotion } from './motion'
@@ -24,17 +24,39 @@ export type LiquidDrawerProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & 
   title?: ReactNode
 }
 
+type Side = NonNullable<LiquidDrawerProps['side']>
+
 type Point = { x: number; y: number }
+
+/** Where a touch that may become a flick started, and whether it has been kept from the browser. */
+type Flick = Point & { claimed: boolean }
 
 /** How far the finger travels before a drag counts as a dismissing flick. */
 const swipeDistance = 56
+
+/**
+ * How far a touch moves before it is decided. It has to be under the distance
+ * at which a browser starts scrolling: once it has, its touchmove can no longer
+ * be cancelled.
+ */
+const decideDistance = 5
+
+/** How far a move from `start` to `end` went towards the panel's own edge, and across it. */
+const travel = (side: Side, start: Point, end: Point) => {
+  const x = end.x - start.x
+  const y = end.y - start.y
+  return {
+    across: side === 'bottom' ? Math.abs(x) : Math.abs(y),
+    along: side === 'bottom' ? y : side === 'right' ? x : -x,
+  }
+}
 
 /**
  * True when something under the finger can still scroll the way the flick would
  * scroll it. A sheet is dismissed from the top of its content, not from halfway
  * down it, and a row of chips that scrolls sideways owns its own drags.
  */
-const canScrollAway = (target: Node, root: HTMLElement, side: 'left' | 'right' | 'bottom') => {
+const canScrollAway = (target: Node, root: HTMLElement, side: Side) => {
   let node: Element | null = target instanceof Element ? target : target.parentElement
 
   while (node && root.contains(node)) {
@@ -66,9 +88,52 @@ export const LiquidDrawer = ({
 }: LiquidDrawerProps) => {
   const resolvedMotion = useLiquidMotion('drawer', motion)
   const portalContainer = useLiquefyPortalContainer()
-  const popupRef = useRef<HTMLDivElement>(null)
-  const origin = useRef<Point | null>(null)
+  const popupRef = useRef<HTMLDivElement | null>(null)
+  const origin = useRef<Flick | null>(null)
+  const sideRef = useRef(side)
+  sideRef.current = side
   const root = useLiquidStyles('lq-drawer', { className, style, styles })
+
+  // The panel scrolls, so a browser left to itself takes a touch that moves as
+  // its own: it fires pointercancel on the first move and the flick never gets
+  // its pointerup. Only a non-passive native listener can stop that — React's
+  // touchmove is passive — and it stops only a move headed for the panel's own
+  // edge from somewhere that cannot scroll that way, so content still scrolls
+  // by touch.
+  const detachTouch = useRef<(() => void) | null>(null)
+  const setPopup = useCallback((element: HTMLDivElement | null) => {
+    popupRef.current = element
+    detachTouch.current?.()
+    detachTouch.current = null
+    if (!element) return
+
+    const handleTouchMove = (event: TouchEvent) => {
+      const start = origin.current
+      const touch = event.touches[0]
+      if (!start || !touch) return
+      // A second finger is a pinch, not a flick.
+      if (event.touches.length > 1) {
+        origin.current = null
+        return
+      }
+
+      if (!start.claimed) {
+        const { across, along } = travel(sideRef.current, start, { x: touch.clientX, y: touch.clientY })
+        if (Math.max(Math.abs(along), across) < decideDistance) return
+        // Away from the edge, or across it, the move is the content's to scroll.
+        if (along <= across) {
+          origin.current = null
+          return
+        }
+        start.claimed = true
+      }
+
+      if (event.cancelable) event.preventDefault()
+    }
+
+    element.addEventListener('touchmove', handleTouchMove, { passive: false })
+    detachTouch.current = () => element.removeEventListener('touchmove', handleTouchMove)
+  }, [])
 
   // The gesture rides along with whatever the caller already listens for, rather
   // than replacing it: `{...props}` would otherwise let one of the two win.
@@ -87,7 +152,7 @@ export const LiquidDrawer = ({
     const panel = popupRef.current
     if (!panel?.contains(event.target) || canScrollAway(event.target, panel, side)) return
 
-    origin.current = { x: event.clientX, y: event.clientY }
+    origin.current = { claimed: false, x: event.clientX, y: event.clientY }
   }
 
   const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
@@ -97,12 +162,8 @@ export const LiquidDrawer = ({
     origin.current = null
     if (!start) return
 
-    const x = event.clientX - start.x
-    const y = event.clientY - start.y
-    const towardsEdge = side === 'bottom' ? y : side === 'right' ? x : -x
-    const across = side === 'bottom' ? Math.abs(x) : Math.abs(y)
-
-    if (towardsEdge > swipeDistance && towardsEdge > across) onOpenChange(false)
+    const { across, along } = travel(side, start, { x: event.clientX, y: event.clientY })
+    if (along > swipeDistance && along > across) onOpenChange(false)
   }
 
   return (
@@ -118,7 +179,7 @@ export const LiquidDrawer = ({
           }}
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
-          ref={popupRef}
+          ref={setPopup}
           style={root.style}
           {...props}
         >
@@ -132,7 +193,10 @@ export const LiquidDrawer = ({
             // browsers without a lens fall back to.
             lensBlur={20}
             motion={resolvedMotion}
-            radius={side === 'bottom' ? '26px 26px 0 0' : 0}
+            // One length: the stylesheet adds the squish to it in calc(), where
+            // a list of four corners is invalid and leaves no radius at all. The
+            // bottom panel's lower corners are squared in the stylesheet.
+            radius={side === 'bottom' ? 26 : 0}
           >
             <div className="lq-drawer__header">
               {title && <Dialog.Title>{title}</Dialog.Title>}
