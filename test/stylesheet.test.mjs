@@ -189,3 +189,18 @@ describe('text entries on a touchscreen', () => {
     expect(coarseBlockOf('.lq-text-field__control')).not.toContain(':has(')
   })
 })
+
+/**
+ * The surface's radius goes into `calc(var(--lq-radius) + var(--lq-squish) * 6px)`,
+ * and a list of four corners is invalid there: the declaration drops and the
+ * panel is square, which reads as a styling choice rather than a bug. The bottom
+ * drawer passes one length (see packages/react/test/gestures.test.tsx) and
+ * squares its lower corners here instead.
+ */
+describe('the bottom drawer corners', () => {
+  it('squares the two corners on the screen edge', () => {
+    const block = blockOf(".lq-drawer[data-side='bottom'] .lq-drawer__surface")
+    expect(block).toMatch(/border-bottom-left-radius:\s*0;/)
+    expect(block).toMatch(/border-bottom-right-radius:\s*0;/)
+  })
+})
