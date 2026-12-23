@@ -5,8 +5,10 @@
     --lq-radius-default: 18px;
     --lq-duration: 420ms;
     --lq-easing: cubic-bezier(0.22, 1, 0.36, 1);
-    --lq-text: #f8faff;
-    --lq-muted: rgba(242, 246, 255, 0.66);
+    --lq-text: #fafafa;
+    --lq-muted: rgba(246, 246, 246, 0.74);
+    /* Filter only the scene behind overlays, leaving foreground accents intact. */
+    --lq-overlay-saturation: 0;
   }
 
   .lq-provider {
@@ -26,12 +28,12 @@
     --lq-field-fill: transparent;
     --lq-field-focus-fill: color-mix(in srgb, var(--lq-accent) 2%, transparent);
     --lq-field-line: rgba(255, 255, 255, 0.13);
-    --lq-foreground: #f8faff;
+    --lq-foreground: #fafafa;
     --lq-glass-bright: rgba(255, 255, 255, 0.32);
-    --lq-glass-shade: rgba(73, 111, 209, 0.07);
+    --lq-glass-shade: rgba(0, 0, 0, 0.07);
     --lq-glass-soft: rgba(255, 255, 255, 0.06);
-    --lq-muted: rgba(242, 246, 255, 0.66);
-    --lq-placeholder: rgba(235, 241, 255, 0.42);
+    --lq-muted: rgba(246, 246, 246, 0.74);
+    --lq-placeholder: rgba(241, 241, 241, 0.42);
     --lq-quiet-fill: transparent;
     --lq-quiet-line: rgba(255, 255, 255, 0.13);
     --lq-regular-fill: rgba(255, 255, 255, 0.012);
@@ -40,8 +42,8 @@
     --lq-rim-dim: rgba(255, 255, 255, 0.7);
     --lq-rim-mid: rgba(255, 255, 255, 0.55);
     --lq-rim-width: 1.6px;
-    --lq-shadow-color: rgba(4, 9, 24, 0.14);
-    --lq-solid-fill: rgb(30, 38, 60);
+    --lq-shadow-color: rgba(0, 0, 0, 0.14);
+    --lq-solid-fill: #303030;
     --lq-switch-fill: transparent;
     --lq-switch-line: rgba(255, 255, 255, 0.14);
     color: var(--lq-text);
@@ -57,34 +59,34 @@
   .lq-provider[data-liquid-theme='light'] {
     --lq-veil-floor: 0;
     --lq-clear-fill: rgba(255, 255, 255, 0.55);
-    --lq-clear-line: rgba(66, 85, 128, 0.22);
+    --lq-clear-line: rgba(84, 84, 84, 0.22);
     --lq-control-fill: transparent;
-    --lq-control-line: rgba(66, 85, 128, 0.24);
+    --lq-control-line: rgba(84, 84, 84, 0.24);
     --lq-control-hover-line: color-mix(in srgb, var(--lq-button-tint, var(--lq-accent)) 28%, rgba(255, 255, 255, 0.18));
-    --lq-dock-active: #17203a;
+    --lq-dock-active: #202020;
     --lq-dock-hover-fill: rgba(255, 255, 255, 0.015);
     --lq-dock-indicator-fill: transparent;
     --lq-field-fill: transparent;
     --lq-field-focus-fill: color-mix(in srgb, var(--lq-accent) 1.5%, transparent);
-    --lq-field-line: rgba(66, 85, 128, 0.24);
-    --lq-foreground: #12182a;
+    --lq-field-line: rgba(84, 84, 84, 0.24);
+    --lq-foreground: #181818;
     --lq-glass-bright: rgba(255, 255, 255, 0.56);
-    --lq-glass-shade: rgba(62, 91, 164, 0.07);
+    --lq-glass-shade: rgba(90, 90, 90, 0.07);
     --lq-glass-soft: rgba(255, 255, 255, 0.16);
-    --lq-muted: rgba(26, 35, 58, 0.62);
-    --lq-placeholder: rgba(28, 40, 68, 0.42);
+    --lq-muted: rgba(35, 35, 35, 0.62);
+    --lq-placeholder: rgba(40, 40, 40, 0.42);
     --lq-quiet-fill: transparent;
-    --lq-quiet-line: rgba(66, 85, 128, 0.16);
+    --lq-quiet-line: rgba(84, 84, 84, 0.16);
     --lq-regular-fill: rgba(255, 255, 255, 0.015);
-    --lq-regular-line: rgba(66, 85, 128, 0.26);
+    --lq-regular-line: rgba(84, 84, 84, 0.26);
     --lq-rim-bright: rgba(255, 255, 255, 0.94);
     --lq-rim-dim: rgba(255, 255, 255, 0.62);
     --lq-rim-mid: rgba(255, 255, 255, 0.4);
     --lq-rim-width: 1.6px;
-    --lq-shadow-color: rgba(42, 55, 91, 0.1);
-    --lq-solid-fill: rgb(239, 244, 255);
+    --lq-shadow-color: rgba(55, 55, 55, 0.1);
+    --lq-solid-fill: #f5f5f5;
     --lq-switch-fill: transparent;
-    --lq-switch-line: rgba(66, 85, 128, 0.24);
+    --lq-switch-line: rgba(84, 84, 84, 0.24);
     color: var(--lq-foreground);
     color-scheme: light;
   }
@@ -558,7 +560,7 @@
     box-shadow:
       inset 0 0.75px 0 var(--lq-glass-bright),
       inset 0 -1px 0 var(--lq-glass-shade),
-      0 5px 12px rgba(4, 9, 24, 0.08);
+      0 5px 12px rgba(0, 0, 0, 0.08);
     cursor: pointer;
     height: 32px;
     overflow: hidden;
@@ -599,7 +601,7 @@
     background: color-mix(in srgb, var(--lq-accent) 16%, rgba(255, 255, 255, 0.78));
     border: 1px solid rgba(255, 255, 255, 0.42);
     border-radius: 7px;
-    box-shadow: 0 2px 6px rgba(3, 8, 22, 0.18);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     display: block;
     height: 24px;
     position: relative;
@@ -613,7 +615,7 @@
   }
 
   .lq-switch[data-checked] .lq-switch__thumb {
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--lq-accent) 14%, rgba(3, 8, 22, 0.2));
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--lq-accent) 14%, rgba(0, 0, 0, 0.2));
     translate: 22px 0;
   }
 
@@ -698,10 +700,10 @@
   }
 
   .lq-slider__thumb {
-    background: linear-gradient(145deg, white, #dbe5f7);
+    background: linear-gradient(145deg, white, #e5e5e5);
     border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 50%;
-    box-shadow: 0 4px 12px rgba(3, 8, 22, 0.4);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     height: 21px;
     /* `scale` rather than `transform`, so the squish composes with the
        `translate` Base UI sets to centre the thumb on its value. */
@@ -848,7 +850,7 @@
   .lq-dialog__backdrop {
     -webkit-backdrop-filter: blur(7px) saturate(0.86) var(--lq-lens, );
     backdrop-filter: blur(7px) saturate(0.86) var(--lq-lens, );
-    background: rgba(2, 5, 16, 0.42);
+    background: rgba(0, 0, 0, 0.42);
     inset: 0;
     position: fixed;
     transition: opacity 320ms ease;
@@ -1073,34 +1075,34 @@
     .lq-provider[data-liquid-theme='system'] {
       --lq-veil-floor: 0;
       --lq-clear-fill: rgba(255, 255, 255, 0.55);
-      --lq-clear-line: rgba(66, 85, 128, 0.22);
+      --lq-clear-line: rgba(84, 84, 84, 0.22);
       --lq-control-fill: transparent;
-      --lq-control-line: rgba(66, 85, 128, 0.24);
+      --lq-control-line: rgba(84, 84, 84, 0.24);
       --lq-control-hover-line: color-mix(in srgb, var(--lq-button-tint, var(--lq-accent)) 28%, rgba(255, 255, 255, 0.18));
-      --lq-dock-active: #17203a;
+      --lq-dock-active: #202020;
       --lq-dock-hover-fill: rgba(255, 255, 255, 0.015);
       --lq-dock-indicator-fill: transparent;
       --lq-field-fill: transparent;
       --lq-field-focus-fill: color-mix(in srgb, var(--lq-accent) 1.5%, transparent);
-      --lq-field-line: rgba(66, 85, 128, 0.24);
-      --lq-foreground: #12182a;
+      --lq-field-line: rgba(84, 84, 84, 0.24);
+      --lq-foreground: #181818;
       --lq-glass-bright: rgba(255, 255, 255, 0.56);
-      --lq-glass-shade: rgba(62, 91, 164, 0.07);
+      --lq-glass-shade: rgba(90, 90, 90, 0.07);
       --lq-glass-soft: rgba(255, 255, 255, 0.16);
-      --lq-muted: rgba(26, 35, 58, 0.62);
-      --lq-placeholder: rgba(28, 40, 68, 0.42);
+      --lq-muted: rgba(35, 35, 35, 0.62);
+      --lq-placeholder: rgba(40, 40, 40, 0.42);
       --lq-quiet-fill: transparent;
-      --lq-quiet-line: rgba(66, 85, 128, 0.16);
+      --lq-quiet-line: rgba(84, 84, 84, 0.16);
       --lq-regular-fill: rgba(255, 255, 255, 0.015);
-      --lq-regular-line: rgba(66, 85, 128, 0.26);
+      --lq-regular-line: rgba(84, 84, 84, 0.26);
       --lq-rim-bright: rgba(255, 255, 255, 0.94);
       --lq-rim-dim: rgba(255, 255, 255, 0.62);
       --lq-rim-mid: rgba(255, 255, 255, 0.4);
       --lq-rim-width: 1.6px;
-      --lq-shadow-color: rgba(42, 55, 91, 0.1);
-      --lq-solid-fill: rgb(239, 244, 255);
+      --lq-shadow-color: rgba(55, 55, 55, 0.1);
+      --lq-solid-fill: #f5f5f5;
       --lq-switch-fill: transparent;
-      --lq-switch-line: rgba(66, 85, 128, 0.24);
+      --lq-switch-line: rgba(84, 84, 84, 0.24);
       color: var(--lq-foreground);
       color-scheme: light;
     }
@@ -1160,15 +1162,15 @@
        88  tooltip
        90  toast viewport                                                    */
   .lq-popover {
-    -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(1.04) var(--lq-lens, );
-    backdrop-filter: blur(14px) saturate(1.5) brightness(1.04) var(--lq-lens, );
-    background: color-mix(in srgb, var(--lq-solid-fill, rgb(30, 38, 60)) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(var(--lq-overlay-saturation, 1.5)) brightness(1.04) var(--lq-lens, );
+    backdrop-filter: blur(14px) saturate(var(--lq-overlay-saturation, 1.5)) brightness(1.04) var(--lq-lens, );
+    background: color-mix(in srgb, var(--lq-solid-fill, #303030) 72%, transparent);
     border: 1px solid var(--lq-regular-line, rgba(255, 255, 255, 0.18));
     border-radius: 14px;
     box-shadow:
-      0 18px 44px var(--lq-shadow-color, rgba(4, 9, 24, 0.28)),
+      0 18px 44px var(--lq-shadow-color, rgba(0, 0, 0, 0.28)),
       inset 0 1px 0 var(--lq-glass-bright, rgba(255, 255, 255, 0.32)),
-      inset 0 -1px 0 var(--lq-glass-shade, rgba(73, 111, 209, 0.07));
+      inset 0 -1px 0 var(--lq-glass-shade, rgba(0, 0, 0, 0.07));
     padding: 5px;
     z-index: 85;
     animation: lq-popover-in 420ms cubic-bezier(0.16, 1.35, 0.3, 1) both;
@@ -1223,7 +1225,7 @@
   .lq-surface.lq-dialog__surface,
   .lq-surface.lq-drawer__surface {
     --lq-blur: calc(20px + var(--lq-frost, 0px));
-    --lq-saturate: 1.7;
+    --lq-saturate: var(--lq-overlay-saturation, 1.7);
     --lq-brighten: 1.06;
     --lq-glow: 0.5;
     --lq-fill: color-mix(in srgb, var(--lq-solid-fill) 58%, transparent);
@@ -2060,8 +2062,8 @@
   }
 
   .lq-tooltip__bubble {
-    -webkit-backdrop-filter: blur(10px) saturate(1.4) var(--lq-lens, );
-    backdrop-filter: blur(10px) saturate(1.4) var(--lq-lens, );
+    -webkit-backdrop-filter: blur(10px) saturate(var(--lq-overlay-saturation, 1.4)) var(--lq-lens, );
+    backdrop-filter: blur(10px) saturate(var(--lq-overlay-saturation, 1.4)) var(--lq-lens, );
     background: color-mix(in srgb, var(--lq-solid-fill) 62%, transparent);
     border: 1px solid var(--lq-regular-line);
     border-radius: 10px;
@@ -2340,7 +2342,7 @@
     background: color-mix(in srgb, var(--lq-foreground) 7%, transparent);
     border: 1px solid var(--lq-control-line);
     border-radius: 999px;
-    box-shadow: inset 0 1px 2px rgba(3, 8, 22, 0.14);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
     display: block;
     height: 9px;
     overflow: hidden;
@@ -2822,8 +2824,8 @@
   .lq-toast {
     --lq-toast-tint: #7fb2ff;
     animation: lq-toast-in 560ms cubic-bezier(0.16, 1.35, 0.3, 1) both;
-    -webkit-backdrop-filter: blur(16px) saturate(1.5) brightness(1.04) var(--lq-lens, );
-    backdrop-filter: blur(16px) saturate(1.5) brightness(1.04) var(--lq-lens, );
+    -webkit-backdrop-filter: blur(16px) saturate(var(--lq-overlay-saturation, 1.5)) brightness(1.04) var(--lq-lens, );
+    backdrop-filter: blur(16px) saturate(var(--lq-overlay-saturation, 1.5)) brightness(1.04) var(--lq-lens, );
     background: color-mix(in srgb, var(--lq-solid-fill) 52%, transparent);
     border: 1px solid color-mix(in srgb, var(--lq-toast-tint) 30%, rgba(255, 255, 255, 0.12));
     border-radius: 15px;
@@ -3271,7 +3273,7 @@
   .lq-drawer__backdrop {
     -webkit-backdrop-filter: blur(6px) saturate(0.88) var(--lq-lens, );
     backdrop-filter: blur(6px) saturate(0.88) var(--lq-lens, );
-    background: rgba(2, 5, 16, 0.4);
+    background: rgba(0, 0, 0, 0.4);
     inset: 0;
     position: fixed;
     transition: opacity 320ms ease;
@@ -3341,8 +3343,13 @@
      `auto` — the surface then grows to its content and nothing scrolls, which
      puts the end of a tall panel past the bottom of the screen. Stretching it
      as a flex item gives it the clamped height, and `min-height: 0` lets it
-     become shorter than its content so `overflow` has something to do. */
+     become shorter than its content so `overflow` has something to do.
+     Its lower corners sit on the screen's edge and are square. The surface's
+     radius is one length, because the squish is added to it in calc(), so the
+     two corners are squared here rather than in the radius it is given. */
   .lq-drawer[data-side='bottom'] .lq-drawer__surface {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
     flex: 1;
     height: auto;
     min-height: 0;
@@ -3629,13 +3636,8 @@
 
 @layer liquefy-ui {
   /* ---------- Light-mode glass for data surfaces ----------
-     On a light background a near-white rim just vanishes, so simply stripping
-     the highlights left Table/Accordion/Card/List looking flat and washed-out
-     ("whitish"), not glassy. Give them REAL frosted glass instead: a soft
-     backdrop blur + heavy saturation pulls the tinted page through them so the
-     body reads as cool glass rather than milk, and a crisp edge defines the
-     pane. The lens stays off (that was the "mirror"), and dark mode is
-     untouched. */
+     A neutral hairline keeps the rim visible against white. The pane still
+     picks up the page through the frosted backdrop. */
   .lq-provider[data-liquid-theme='light'] .lq-card,
   .lq-provider[data-liquid-theme='light'] .lq-accordion,
   .lq-provider[data-liquid-theme='light'] .lq-table-container,
@@ -3646,10 +3648,8 @@
     --lq-glow: 0.1;
     --lq-glass-bright: rgba(255, 255, 255, 0.5);
     --lq-glass-soft: rgba(255, 255, 255, 0.1);
-    --lq-glass-shade: rgba(62, 91, 164, 0.14);
-    /* On a pale background the pane is defined by its edge, not its body — a
-       crisp cool hairline + specular rim is what reads as glass here. */
-    --lq-line: color-mix(in srgb, var(--lq-accent) 24%, rgba(66, 85, 128, 0.42));
+    --lq-glass-shade: rgba(90, 90, 90, 0.14);
+    --lq-line: color-mix(in srgb, var(--lq-accent) 24%, rgba(84, 84, 84, 0.42));
   }
 
   .lq-provider[data-liquid-theme='light'] .lq-card > .lq-surface__edge,
@@ -3661,7 +3661,7 @@
 
   /* Alert follows the same light-mode recipe: dial back the milky white top
      highlight, add a touch more frost, and give the neutral (info) edge the
-     same crisp cool hairline as the data surfaces. */
+     same neutral hairline as the data surfaces. */
   .lq-provider[data-liquid-theme='light'] .lq-alert {
     --lq-glass-bright: rgba(255, 255, 255, 0.32);
     -webkit-backdrop-filter: blur(9px) saturate(1.7) var(--lq-lens, );
@@ -3669,7 +3669,7 @@
   }
 
   .lq-provider[data-liquid-theme='light'] .lq-alert[data-severity='info'] {
-    border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(66, 85, 128, 0.4));
+    border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(84, 84, 84, 0.4));
   }
 
   /* ---------- Light-mode panels ----------
@@ -3682,7 +3682,7 @@
      it does on every other light surface, where it only ever reads as haze. */
   .lq-provider[data-liquid-theme='light'] .lq-dialog__backdrop,
   .lq-provider[data-liquid-theme='light'] .lq-drawer__backdrop {
-    background: rgba(24, 33, 60, 0.18);
+    background: rgba(33, 33, 33, 0.18);
   }
 
   .lq-provider[data-liquid-theme='light'] .lq-dialog__surface,
@@ -3694,7 +3694,7 @@
   @media (prefers-color-scheme: light) {
     .lq-provider[data-liquid-theme='system'] .lq-dialog__backdrop,
     .lq-provider[data-liquid-theme='system'] .lq-drawer__backdrop {
-      background: rgba(24, 33, 60, 0.18);
+      background: rgba(33, 33, 33, 0.18);
     }
 
     .lq-provider[data-liquid-theme='system'] .lq-dialog__surface,
@@ -3713,8 +3713,8 @@
       --lq-glow: 0.1;
       --lq-glass-bright: rgba(255, 255, 255, 0.5);
       --lq-glass-soft: rgba(255, 255, 255, 0.1);
-      --lq-glass-shade: rgba(62, 91, 164, 0.14);
-      --lq-line: color-mix(in srgb, var(--lq-accent) 24%, rgba(66, 85, 128, 0.42));
+      --lq-glass-shade: rgba(90, 90, 90, 0.14);
+      --lq-line: color-mix(in srgb, var(--lq-accent) 24%, rgba(84, 84, 84, 0.42));
     }
 
     .lq-provider[data-liquid-theme='system'] .lq-card > .lq-surface__edge,
@@ -3731,7 +3731,7 @@
     }
 
     .lq-provider[data-liquid-theme='system'] .lq-alert[data-severity='info'] {
-      border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(66, 85, 128, 0.4));
+      border-color: color-mix(in srgb, var(--lq-accent) 20%, rgba(84, 84, 84, 0.4));
     }
   }
 }

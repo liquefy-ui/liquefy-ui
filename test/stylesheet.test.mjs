@@ -28,6 +28,38 @@ const zIndexOf = (selector) => {
   return Number(found[1])
 }
 
+describe('neutral glass', () => {
+  it('uses neutral fills and desaturates the backdrop in both themes', () => {
+    expect(blockOf(':root')).toContain('--lq-overlay-saturation: 0;')
+    expect(blockOf('.lq-provider')).toContain('--lq-solid-fill: #303030;')
+    for (const theme of ['light', 'system']) {
+      const light = blockOf(`.lq-provider[data-liquid-theme='${theme}']`)
+      expect(light).toContain('--lq-solid-fill: #f5f5f5;')
+      expect(light).not.toContain('--lq-overlay-saturation:')
+      expect(light).toContain('--lq-foreground: #181818;')
+      for (const [, r, g, b] of light.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)) {
+        expect([r, g, b]).toEqual([r, r, r])
+      }
+    }
+  })
+
+  it('keeps the blur and translucent mix on each overlay', () => {
+    for (const [selector, blur, fill] of [
+      ['.lq-popover', 14, 72],
+      ['.lq-tooltip__bubble', 10, 62],
+      ['.lq-toast', 16, 52],
+    ]) {
+      const block = blockOf(selector)
+      expect(block).toContain(`backdrop-filter: blur(${blur}px) saturate(var(--lq-overlay-saturation,`)
+      expect(block).toContain(`${fill}%, transparent)`)
+    }
+    expect(blockOf('.lq-popover')).toContain('var(--lq-solid-fill, #303030)')
+    const panel = blockOf('.lq-surface.lq-drawer__surface')
+    expect(panel).toContain('--lq-saturate: var(--lq-overlay-saturation, 1.7);')
+    expect(panel).toContain('var(--lq-solid-fill) 58%, transparent)')
+  })
+})
+
 describe('width floors', () => {
   // 200px is the select's comfortable default, not a requirement: three filters
   // side by side in a 430px phone column have ~138px each, and a floor that
@@ -199,5 +231,20 @@ describe('animations out of sight', () => {
       '.lq-skeleton[data-liquid-asleep]',
       '.lq-skeleton[data-liquid-asleep]::after',
     ])
+  })
+})
+
+/**
+ * The surface's radius goes into `calc(var(--lq-radius) + var(--lq-squish) * 6px)`,
+ * and a list of four corners is invalid there: the declaration drops and the
+ * panel is square, which reads as a styling choice rather than a bug. The bottom
+ * drawer passes one length (see packages/react/test/gestures.test.tsx) and
+ * squares its lower corners here instead.
+ */
+describe('the bottom drawer corners', () => {
+  it('squares the two corners on the screen edge', () => {
+    const block = blockOf(".lq-drawer[data-side='bottom'] .lq-drawer__surface")
+    expect(block).toMatch(/border-bottom-left-radius:\s*0;/)
+    expect(block).toMatch(/border-bottom-right-radius:\s*0;/)
   })
 })
