@@ -253,7 +253,7 @@ export const LiquidDatePicker = forwardRef<HTMLButtonElement, LiquidDatePickerPr
           ref={glassRef}
           {...props}
         >
-          {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+          {config.webgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
           <span
             className="lq-date-picker__value"
             data-placeholder={selected ? undefined : ''}

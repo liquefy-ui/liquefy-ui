@@ -2,7 +2,7 @@ import { clamp } from './math'
 import { createLensMap } from './lens'
 import { mediaQuery } from './media'
 import { observeVisibility } from './visibility'
-import type { LensFilterController, LensFilterOptions } from './types'
+import type { LensFilterController, LensFilterOptions, LensMap } from './types'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 let filterCount = 0
@@ -58,6 +58,99 @@ const keepChannelMatrix = (channel: 0 | 1 | 2): string => {
   ].join(' ')
 }
 
+type FlatFilter = { filter: SVGFilterElement, id: string, users: number }
+
+const flatFilters = new Map<string, FlatFilter>()
+
+/**
+ * A lens with no bend to spend has a displacement scale of 0: its map moves
+ * nothing, and all the filter still does is soften and saturate. Drawing that
+ * map, and making the browser composite it on every frame through an feImage
+ * the size of the element, is the expensive part of the lens, so this keeps
+ * only the two primitives that change a pixel. They stay SVG primitives inside
+ * a filter region cut to the element's box rather than becoming CSS `blur()`
+ * and `saturate()`: that keeps the pixels identical to the full lens, and the
+ * CSS backdrop blur measured slower per frame than this did. With nothing tied
+ * to an element's size, one filter serves every element with the same
+ * settings, and there is nothing to measure, to watch or to put to sleep.
+ */
+const attachFlatLens = (element: HTMLElement, blur: number, saturation: number): LensFilterController => {
+  const key = `${blur}:${saturation}`
+  let entry = flatFilters.get(key)
+  if (!entry) {
+    const id = `lq-lens-flat-${(filterCount += 1)}`
+    const filter = createElement('filter', {
+      'color-interpolation-filters': 'sRGB',
+      height: '1',
+      id,
+      width: '1',
+      x: '0',
+      y: '0',
+    })
+    filter.appendChild(createElement('feGaussianBlur', {
+      in: 'SourceGraphic',
+      result: 'lq-soft',
+      stdDeviation: String(blur),
+    }))
+    filter.appendChild(createElement('feColorMatrix', {
+      in: 'lq-soft',
+      type: 'saturate',
+      values: String(saturation),
+    }))
+    entry = { filter, id, users: 0 }
+    flatFilters.set(key, entry)
+  }
+  // The defs root is rebuilt if something removed it from the document, and a
+  // filter that was living in the old one has to move with it.
+  if (!entry.filter.isConnected) getDefsRoot().appendChild(entry.filter)
+  entry.users += 1
+
+  const shared = entry
+  element.style.setProperty('--lq-lens', `url(#${shared.id})`)
+  element.dataset.liquidLens = 'true'
+
+  let destroyed = false
+  return {
+    destroy: () => {
+      if (destroyed) return
+      destroyed = true
+      element.style.removeProperty('--lq-lens')
+      delete element.dataset.liquidLens
+      shared.users -= 1
+      if (shared.users > 0) return
+      shared.filter.remove()
+      flatFilters.delete(key)
+    },
+    refresh: () => {},
+  }
+}
+
+type LensJob = { measure: () => (() => void) | null }
+
+const pendingLenses = new Set<LensJob>()
+let lensFrame = 0
+
+/**
+ * Every lens that needs its map redrawn waits for one shared frame, where all of
+ * them measure first and only then write. Each used to take its own frame and
+ * do both in turn, so the second lens read its size straight after the first
+ * had written `--lq-lens`, and the browser recalculated style and layout once
+ * per lens. A scroll wakes them by the dozen, and that was most of the script
+ * it ran.
+ */
+const flushLenses = (): void => {
+  lensFrame = 0
+  const jobs = [...pendingLenses]
+  pendingLenses.clear()
+  const writes = jobs.map((job) => job.measure())
+  for (const write of writes) write?.()
+}
+
+const scheduleLens = (job: LensJob): void => {
+  pendingLenses.add(job)
+  if (!lensFrame) lensFrame = requestAnimationFrame(flushLenses)
+}
+
 export const attachLiquidLens = (
   element: HTMLElement,
   options: LensFilterOptions = {},
@@ -72,6 +165,8 @@ export const attachLiquidLens = (
   const blur = clamp(options.blur ?? 0.6, 0, 24)
   const saturation = clamp(options.saturation ?? 1.24, 0, 3)
   const strength = clamp(options.strength ?? 1, 0, 1)
+
+  if (strength === 0) return attachFlatLens(element, blur, saturation)
 
   const id = `lq-lens-${(filterCount += 1)}`
   const filter = createElement('filter', {
@@ -146,22 +241,26 @@ export const attachLiquidLens = (
   getDefsRoot().appendChild(filter)
 
   let destroyed = false
-  let refreshFrame = 0
   // Asleep while out of sight (see visibility.ts): no refraction is applied and
   // no lens map is drawn until the element comes back within reach.
   let visible = false
+  let appliedMap: LensMap | null = null
 
-  const refresh = (): void => {
-    if (destroyed || !visible || !element.isConnected) return
+  const measure = (): (() => void) | null => {
+    if (destroyed || !visible || !element.isConnected) return null
 
     const width = element.offsetWidth
     const height = element.offsetHeight
-    if (width < 8 || height < 8) return
+    if (width < 8 || height < 8) return null
 
     const computed = getComputedStyle(element)
     const parsedRadius = Number.parseFloat(computed.borderTopLeftRadius)
     const radius = options.radius ?? (Number.isFinite(parsedRadius) ? parsedRadius : 16)
 
+    return () => apply(width, height, radius)
+  }
+
+  const apply = (width: number, height: number, radius: number): void => {
     const lensMap = createLensMap({
       bezel: options.bezel,
       curve: options.curve,
@@ -172,17 +271,24 @@ export const attachLiquidLens = (
     })
     if (!lensMap) return
 
-    filter.setAttribute('width', String(width))
-    filter.setAttribute('height', String(height))
-    map.setAttribute('width', String(width))
-    map.setAttribute('height', String(height))
-    map.setAttribute('href', lensMap.url)
+    // Waking up is the common case and the map usually has not changed. Writing
+    // an attribute on a filter primitive, even with the value it already holds,
+    // invalidates the filter and makes the browser rebuild it, and a fast
+    // scroll wakes dozens of lenses a second.
+    if (lensMap !== appliedMap) {
+      appliedMap = lensMap
+      filter.setAttribute('width', String(width))
+      filter.setAttribute('height', String(height))
+      map.setAttribute('width', String(width))
+      map.setAttribute('height', String(height))
+      map.setAttribute('href', lensMap.url)
 
-    const spread = dispersion * 0.08
-    displacements.forEach((displacement, index) => {
-      const factor = displacements.length === 3 ? 1 + spread * (1 - index) : 1
-      displacement.setAttribute('scale', String(lensMap.scale * factor))
-    })
+      const spread = dispersion * 0.08
+      displacements.forEach((displacement, index) => {
+        const factor = displacements.length === 3 ? 1 + spread * (1 - index) : 1
+        displacement.setAttribute('scale', String(lensMap.scale * factor))
+      })
+    }
 
     // Published as a custom property rather than written to `backdrop-filter`
     // directly. The stylesheet ends every one of its own backdrop-filter
@@ -195,10 +301,8 @@ export const attachLiquidLens = (
     element.dataset.liquidLens = 'true'
   }
 
-  const scheduleRefresh = (): void => {
-    cancelAnimationFrame(refreshFrame)
-    refreshFrame = requestAnimationFrame(refresh)
-  }
+  const job: LensJob = { measure }
+  const scheduleRefresh = (): void => scheduleLens(job)
 
   const resizeObserver = typeof ResizeObserver === 'undefined'
     ? null
@@ -206,7 +310,7 @@ export const attachLiquidLens = (
   resizeObserver?.observe(element)
 
   const sleep = (): void => {
-    cancelAnimationFrame(refreshFrame)
+    pendingLenses.delete(job)
     element.style.removeProperty('--lq-lens')
     delete element.dataset.liquidLens
   }
@@ -219,7 +323,7 @@ export const attachLiquidLens = (
   return {
     destroy: () => {
       destroyed = true
-      cancelAnimationFrame(refreshFrame)
+      pendingLenses.delete(job)
       resizeObserver?.disconnect()
       stopObserving()
       filter.remove()

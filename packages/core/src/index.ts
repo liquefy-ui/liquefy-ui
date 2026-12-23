@@ -7,6 +7,7 @@ export { createLensMap, isLensRenderingSupported } from './lens'
 export { LiquidRenderer } from './renderer'
 export { SpringValue, type SpringOptions } from './spring'
 export { defaultTokens } from './tokens'
+export { observeVisibility } from './visibility'
 export type {
   ElasticOptions,
   ElasticPull,

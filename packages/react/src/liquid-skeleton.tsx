@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes } from 'react'
 import { useLiquidStyles, type LiquidCustomProperties, type LiquidStyleProps } from './styles-prop'
+import { useSleepOffscreen } from './use-liquid-glass'
 
 export type LiquidSkeletonProps = HTMLAttributes<HTMLSpanElement> & LiquidStyleProps & {
   height?: number | string
@@ -20,7 +21,8 @@ export const LiquidSkeleton = forwardRef<HTMLSpanElement, LiquidSkeletonProps>((
   variant = 'text',
   width,
   ...props
-}, ref) => {
+}, forwardedRef) => {
+  const ref = useSleepOffscreen(forwardedRef)
   const vars: LiquidCustomProperties = {
     ...(width !== undefined ? { width: toUnit(width) } : {}),
     ...(height !== undefined ? { height: toUnit(height) } : {}),

@@ -81,7 +81,7 @@ export const LiquidCheckbox = forwardRef<HTMLButtonElement, LiquidCheckboxProps>
         // prop types still describe the span. The cast is that swap, written down.
         {...(props as Checkbox.Root.Props)}
       >
-        {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+        {config.webgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
         {/* The mark is faded and scaled by CSS rather than mounted and
             unmounted, so it has something to animate away from. */}
         <Checkbox.Indicator className="lq-checkbox__mark" keepMounted>

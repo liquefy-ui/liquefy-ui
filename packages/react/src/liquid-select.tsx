@@ -100,7 +100,7 @@ export const LiquidSelect = forwardRef<HTMLButtonElement, LiquidSelectProps>(({
           ref={glassRef}
           {...props}
         >
-          {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+          {config.webgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
           <Select.Value className="lq-select__value" placeholder={placeholder} />
           <Select.Icon className="lq-select__chevron"><ChevronDownGlyph size={15} /></Select.Icon>
         </Select.Trigger>

@@ -113,7 +113,7 @@ export const LiquidRadio = forwardRef<HTMLButtonElement, LiquidRadioProps>(({
         {...(props as Radio.Root.Props)}
         value={value}
       >
-        {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+        {config.webgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
         {/* The dot scales in from nothing, so it has to be there to scale. */}
         <Radio.Indicator className="lq-radio__dot" keepMounted />
       </Radio.Root>

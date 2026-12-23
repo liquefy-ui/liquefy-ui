@@ -191,6 +191,50 @@ describe('text entries on a touchscreen', () => {
 })
 
 /**
+ * The lens is a custom property written onto the one element it was cut for.
+ * Inherited, it reached everything inside that element whose backdrop-filter
+ * ends in `var(--lq-lens, )` — a progress track in a card ran the card's filter
+ * on every frame — and nothing on screen says so, because the backdrop such a
+ * child refracts is the card's own fill.
+ */
+describe('the lens property', () => {
+  it('is registered so it does not inherit', () => {
+    const rule = /@property --lq-lens \{([^}]*)\}/.exec(css)
+    expect(rule, 'no @property rule for --lq-lens').not.toBeNull()
+    expect(rule[1]).toMatch(/inherits:\s*false/)
+    expect(rule[1]).toMatch(/syntax:\s*'\*'/)
+  })
+})
+
+/**
+ * Loops that repaint on the main thread every frame are paused while their
+ * component is out of reach; the components write `data-liquid-asleep`
+ * (packages/react/test/offscreen.test.tsx holds that half).
+ */
+describe('animations out of sight', () => {
+  const pausedSelectors = (selector) => {
+    const bare = css.replace(/\/\*[\s\S]*?\*\//g, '')
+    const rules = [...bare.matchAll(/([^{}]+)\{\s*animation-play-state:\s*paused;\s*\}/g)]
+    return rules.flatMap(([, selectors]) => selectors.split(',').map((part) => part.trim())).filter((part) => part.startsWith(selector))
+  }
+
+  it('pauses every loop of a sleeping progress fill', () => {
+    expect(pausedSelectors('.lq-progress[data-liquid-asleep]')).toEqual([
+      '.lq-progress[data-liquid-asleep] .lq-progress__fill',
+      '.lq-progress[data-liquid-asleep] .lq-progress__fill::before',
+      '.lq-progress[data-liquid-asleep] .lq-progress__fill::after',
+    ])
+  })
+
+  it('pauses a sleeping skeleton and its glint', () => {
+    expect(pausedSelectors('.lq-skeleton[data-liquid-asleep]')).toEqual([
+      '.lq-skeleton[data-liquid-asleep]',
+      '.lq-skeleton[data-liquid-asleep]::after',
+    ])
+  })
+})
+
+/**
  * The surface's radius goes into `calc(var(--lq-radius) + var(--lq-squish) * 6px)`,
  * and a list of four corners is invalid there: the declaration drops and the
  * panel is square, which reads as a styling choice rather than a bug. The bottom
