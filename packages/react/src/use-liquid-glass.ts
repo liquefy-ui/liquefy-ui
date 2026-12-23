@@ -1,6 +1,7 @@
 import {
   attachLiquidLens,
   attachLiquidMotion,
+  observeVisibility,
   type LiquidMotionController,
   type LiquidMotionOptions,
 } from '@liquefy-ui/core'
@@ -56,6 +57,9 @@ export const useLiquidGlass = <Element extends HTMLElement>(
     const element = elementRef.current
     if (!element) return undefined
 
+    // The motion controller is what draws into the shader canvas, so components
+    // mount that canvas only while motion is on. A still component used to keep
+    // a blank 300×150 canvas, blend mode and all, that nothing ever painted.
     const motionController = options.motion === false
       ? null
       : attachLiquidMotion(element, canvasRef.current, options)
@@ -103,4 +107,40 @@ export const useLiquidGlass = <Element extends HTMLElement>(
   ])
 
   return [setElement, setCanvas, pulse]
+}
+
+/**
+ * Marks an element `data-liquid-asleep` while it is out of reach of the
+ * viewport, the same reach glass sleeps by, so the stylesheet can pause what it
+ * animates forever. A progress fill or a skeleton keeps its liquid moving
+ * through `box-shadow` and `background-position`, which the browser repaints
+ * on the main thread every frame, and a long list of them did that for every
+ * row, seen or not. Written straight onto the element, so going to sleep and
+ * waking never costs a render.
+ */
+export const useSleepOffscreen = <Element extends HTMLElement>(
+  forwardedRef: Ref<Element> | undefined,
+): RefCallback<Element> => {
+  const elementRef = useRef<Element | null>(null)
+
+  const setElement = useCallback((element: Element | null) => {
+    elementRef.current = element
+    assignRef(forwardedRef, element)
+  }, [forwardedRef])
+
+  useEffect(() => {
+    const element = elementRef.current
+    if (!element) return undefined
+
+    const stopObserving = observeVisibility(element, (visible) => {
+      if (visible) delete element.dataset.liquidAsleep
+      else element.dataset.liquidAsleep = 'true'
+    })
+    return () => {
+      stopObserving()
+      delete element.dataset.liquidAsleep
+    }
+  }, [])
+
+  return setElement
 }

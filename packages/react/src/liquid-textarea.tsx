@@ -57,7 +57,7 @@ export const LiquidTextArea = forwardRef<HTMLTextAreaElement, LiquidTextAreaProp
         data-liquid-motion={motionAttribute(resolvedMotion)}
         ref={controlRef}
       >
-        {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+        {config.webgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
         {/* Field.Control renders an input unless it is handed something else to
             render, and the label and hint wiring follows whatever it renders. */}
         {/* Field.Control is typed for the input it renders by default. Handing

@@ -134,7 +134,7 @@ export const LiquidGlass = forwardRef<HTMLDivElement, LiquidGlassProps>(({
       {...props}
     >
       <span aria-hidden="true" className="lq-surface__edge" />
-      {resolvedWebgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+      {resolvedWebgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
       <span className="lq-surface__content">{children}</span>
     </div>
   )
