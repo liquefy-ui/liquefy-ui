@@ -120,11 +120,11 @@ const NO_DRAG = 'input, textarea, select, [contenteditable=""], [contenteditable
  * The lens over it bends this rather than the bare page.
  */
 const frostStyle = (transparency: boolean): CSSProperties => ({
-  WebkitBackdropFilter: transparency ? 'blur(calc(20px + var(--lq-frost, 0px))) saturate(1.7) brightness(1.06)' : undefined,
-  backdropFilter: transparency ? 'blur(calc(20px + var(--lq-frost, 0px))) saturate(1.7) brightness(1.06)' : undefined,
+  WebkitBackdropFilter: transparency ? 'blur(calc(20px + var(--lq-frost, 0px))) saturate(var(--lq-overlay-saturation, 1.7)) brightness(1.06)' : undefined,
+  backdropFilter: transparency ? 'blur(calc(20px + var(--lq-frost, 0px))) saturate(var(--lq-overlay-saturation, 1.7)) brightness(1.06)' : undefined,
   background: transparency
-    ? 'color-mix(in srgb, var(--lq-solid-fill, rgb(30, 38, 60)) 56%, transparent)'
-    : 'var(--lq-solid-fill, rgb(30, 38, 60))',
+    ? 'color-mix(in srgb, var(--lq-solid-fill, #303030) 56%, transparent)'
+    : 'var(--lq-solid-fill, #303030)',
   pointerEvents: 'none',
   position: 'absolute',
   top: '100%',
