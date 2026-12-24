@@ -6,6 +6,8 @@ on:
   # Run this on `rc` to release: it promotes rc into main and publishes what that
   # merge produced, in one run. Run it on `main` to publish main as it stands,
   # which is the retry path when a publish failed after the merge already landed.
+  # auto-release.yml dispatches it on rc once the version pull request is merged
+  # and rc's CI is green, so pressing it by hand is only the fallback.
   workflow_dispatch:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}

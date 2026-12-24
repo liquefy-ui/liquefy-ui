@@ -69,7 +69,7 @@ export const LiquidIconButton = forwardRef<HTMLButtonElement, LiquidIconButtonPr
       {...props}
     >
       <span aria-hidden="true" className="lq-surface__edge" />
-      {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+      {config.webgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
       <span className="lq-button__content">{children}</span>
     </Button>
   )

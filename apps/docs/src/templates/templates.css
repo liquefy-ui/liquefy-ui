@@ -9,10 +9,9 @@
 }
 
 :root[data-theme] .app.template-page[data-liquid-theme='light'] {
-  --lq-solid-fill: #e8e8ed;
-  --lq-foreground: #1d1d1f;
-  --lq-muted: rgba(29, 29, 31, 0.7);
-  --lq-placeholder: rgba(29, 29, 31, 0.46);
+  --lq-foreground: #1d1d1d;
+  --lq-muted: rgba(29, 29, 29, 0.7);
+  --lq-placeholder: rgba(29, 29, 29, 0.46);
   --lq-clear-fill: rgba(255, 255, 255, 0.46);
   --lq-clear-line: rgba(255, 255, 255, 0.72);
   --lq-glass-bright: rgba(255, 255, 255, 0.95);
@@ -27,17 +26,21 @@
 }
 
 :root[data-theme] .app.template-page[data-liquid-theme='dark'] {
-  --lq-solid-fill: #1c1c1e;
+  --template-background: #1c1c1e;
+  background: var(--template-background);
   --lq-glass-shade: rgba(0, 0, 0, 0.2);
   --lq-shadow-color: rgba(0, 0, 0, 0.3);
-  --lq-text: #f5f5f7;
-  --lq-foreground: #f5f5f7;
-  --lq-muted: rgba(245, 245, 247, 0.86);
-  --lq-placeholder: rgba(245, 245, 247, 0.42);
+  --lq-muted: rgba(245, 245, 245, 0.86);
+  --lq-placeholder: rgba(245, 245, 245, 0.42);
+}
+
+/* The mesh has its own provider. Keep its canvas darker than the controls. */
+:root[data-theme] .template-backdrop .app.template-page[data-liquid-theme='dark'] {
+  --lq-solid-fill: var(--template-background);
 }
 
 .template-backdrop {
-  background: var(--lq-solid-fill);
+  background: var(--template-background, var(--lq-solid-fill));
   inset: 0;
   pointer-events: none;
   position: fixed;

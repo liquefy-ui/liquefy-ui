@@ -1,0 +1,67 @@
+name: Auto release
+
+# Merging the version pull request into rc is the decision to release; pressing
+# Release afterwards was only ever waiting for rc's CI to go green, and pressing
+# it too early fails the promote step (the rc -> main pull request has no green
+# checks yet). So this waits for exactly that and presses it.
+#
+# `workflow_run` rather than a step at the end of CI: a run of CI cannot see its
+# own conclusion, and CI is the thing Release needs to have passed. GitHub reads
+# this file from the default branch (main), so a change here takes effect from
+# the release after the one that ships it.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [rc]
+
+permissions:
+  contents: read
+  pull-requests: read
+  # To dispatch release.yml. A dispatch is the one event GITHUB_TOKEN may raise
+  # that starts another workflow. It grants nothing to publish with: Release
+  # requests its own id-token, and only Release is a trusted publisher on npm.
+  actions: write
+
+jobs:
+  dispatch:
+    name: Release the versioned rc
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch Release on rc if this push merged the version pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # Asked of the API rather than read off the commit message, so a squash
+          # merge of the version pull request counts as well as a merge commit.
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" \
+                 --jq '.[] | select(.head.ref == "changeset-release/rc" and .base.ref == "rc" and .merged_at != null) | .number' \
+                 | head -n1)
+          if [ -z "$pr" ]; then
+            echo "$SHA did not merge the version pull request; nothing to release."
+            exit 0
+          fi
+
+          # Release promotes whatever rc holds when it starts. If something landed
+          # after the version merge, that is no longer what was versioned, and its
+          # own CI has not finished — leave the press to a human.
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/rc" --jq .sha)
+          if [ "$tip" != "$SHA" ]; then
+            echo "::warning::rc moved on to $tip after #$pr was merged at $SHA; run Release on rc by hand once its CI is green."
+            exit 0
+          fi
+
+          # A re-run of CI on the same commit after the release went out would
+          # otherwise press Release a second time, which then fails on an rc that
+          # main already holds.
+          ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...rc" --jq .ahead_by)
+          if [ "$ahead" = 0 ]; then
+            echo "main already holds rc; #$pr has been released."
+            exit 0
+          fi
+
+          gh workflow run release.yml --ref rc
+          echo "Dispatched Release on rc for the version bump merged in #$pr." >> "$GITHUB_STEP_SUMMARY"

@@ -76,7 +76,7 @@ export const LiquidSwitch = forwardRef<HTMLButtonElement, LiquidSwitchProps>(({
       // prop types still describe the span. The cast is that swap, written down.
       {...(props as Switch.Root.Props)}
     >
-      {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+      {config.webgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
       <Switch.Thumb className="lq-switch__thumb" />
     </Switch.Root>
   )

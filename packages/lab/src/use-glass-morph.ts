@@ -100,9 +100,9 @@ const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([ty
  * this rather than the bare page.
  */
 const FROST: CSSProperties = {
-  WebkitBackdropFilter: 'blur(calc(18px + var(--lq-frost, 0px))) saturate(1.6) brightness(1.04)',
-  backdropFilter: 'blur(calc(18px + var(--lq-frost, 0px))) saturate(1.6) brightness(1.04)',
-  background: 'color-mix(in srgb, var(--lq-solid-fill, rgb(30, 38, 60)) 44%, transparent)',
+  WebkitBackdropFilter: 'blur(calc(18px + var(--lq-frost, 0px))) saturate(var(--lq-overlay-saturation, 1.6)) brightness(1.04)',
+  backdropFilter: 'blur(calc(18px + var(--lq-frost, 0px))) saturate(var(--lq-overlay-saturation, 1.6)) brightness(1.04)',
+  background: 'color-mix(in srgb, var(--lq-solid-fill, #303030) 44%, transparent)',
   pointerEvents: 'none',
   position: 'absolute',
 }

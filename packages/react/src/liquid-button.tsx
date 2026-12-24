@@ -90,7 +90,7 @@ export const LiquidButton = forwardRef<HTMLButtonElement, LiquidButtonProps>(({
       {...props}
     >
       <span aria-hidden="true" className="lq-surface__edge" />
-      {resolvedWebgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+      {resolvedWebgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
       {isLoading && (
         <span aria-hidden="true" className="lq-button__spinner">
           <LiquidSpinner size={spinnerSizes[size]} thickness={2.4} tint={resolvedTint} />

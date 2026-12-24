@@ -235,3 +235,31 @@ describe('compound components', () => {
     expect(motionOf(document.querySelector('.lq-accordion__content-inner'))).toBe('off')
   })
 })
+
+// The motion controller is the only thing that draws into the shader canvas, so
+// a component standing still has no use for one.
+describe('the shader canvas', () => {
+  it('is mounted only while the component moves', () => {
+    render(
+      <LiquefyProvider motion={{ default: false, button: true }}>
+        <GlassCard data-testid="card">Card</GlassCard>
+        <LiquidButton>Save</LiquidButton>
+        <LiquidSwitch label="Wi-Fi" />
+        <LiquidTextField label="Name" />
+      </LiquefyProvider>,
+    )
+    expect(screen.getByTestId('card').querySelector('canvas')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Save' }).querySelector('canvas')).not.toBeNull()
+    expect(screen.getByRole('switch').querySelector('canvas')).toBeNull()
+    expect(document.querySelector('.lq-text-field__control canvas')).toBeNull()
+  })
+
+  it('comes back when motion is switched on for that component', () => {
+    const { rerender } = render(
+      <LiquefyProvider><LiquidSurface data-testid="surface" motion={false}>Still</LiquidSurface></LiquefyProvider>,
+    )
+    expect(screen.getByTestId('surface').querySelector('canvas')).toBeNull()
+    rerender(<LiquefyProvider><LiquidSurface data-testid="surface" motion>Moving</LiquidSurface></LiquefyProvider>)
+    expect(screen.getByTestId('surface').querySelector('canvas')).not.toBeNull()
+  })
+})

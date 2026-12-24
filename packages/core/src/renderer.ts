@@ -228,6 +228,29 @@ class SharedGlassContext {
 }
 
 export class LiquidRenderer {
+  // Canvases woken by the same visibility callback, sized and drawn together
+  // as soon as it returns. One callback wakes every canvas a scroll brought
+  // into reach; sizing each as it woke read its size straight after the
+  // previous canvas's write, forcing a layout per canvas. Reading them all
+  // first costs one, and they are still drawn before the frame they show in.
+  private static readonly waking = new Set<LiquidRenderer>()
+
+  private static wake(renderer: LiquidRenderer): void {
+    if (LiquidRenderer.waking.size === 0) queueMicrotask(LiquidRenderer.drawWoken)
+    LiquidRenderer.waking.add(renderer)
+  }
+
+  private static drawWoken(): void {
+    const woken = [...LiquidRenderer.waking]
+      .filter((renderer) => renderer.visible && !renderer.destroyed)
+      .map((renderer) => ({ height: renderer.canvas.clientHeight, renderer, width: renderer.canvas.clientWidth }))
+    LiquidRenderer.waking.clear()
+    for (const { height, renderer, width } of woken) {
+      renderer.resize(width, height)
+      renderer.render(performance.now())
+    }
+  }
+
   private active = 0
   private animationFrame = 0
   private blitContext: CanvasRenderingContext2D | null = null
@@ -265,7 +288,10 @@ export class LiquidRenderer {
     this.tint = hexToRgb(options.tint ?? '#8f8f8f')
     this.resizeObserver = typeof ResizeObserver === 'undefined'
       ? null
-      : new ResizeObserver(() => this.resize())
+      : new ResizeObserver((entries) => {
+        const box = entries[entries.length - 1]?.contentRect
+        if (box) this.resize(box.width, box.height)
+      })
 
     this.supported = SharedGlassContext.get().gl !== null
     this.blitContext = this.supported ? canvas.getContext('2d') : null
@@ -352,8 +378,7 @@ export class LiquidRenderer {
     this.visible = visible
     if (visible) {
       delete this.canvas.dataset.dormant
-      this.resize()
-      this.render(performance.now())
+      LiquidRenderer.wake(this)
       return
     }
 
@@ -370,10 +395,12 @@ export class LiquidRenderer {
     return Math.min(window.devicePixelRatio || 1, 2)
   }
 
-  private resize(): void {
+  private resize(cssWidth = this.canvas.clientWidth, cssHeight = this.canvas.clientHeight): void {
     if (!this.visible) return
-    const width = Math.max(1, Math.round(this.canvas.clientWidth * this.pixelRatio))
-    const height = Math.max(1, Math.round(this.canvas.clientHeight * this.pixelRatio))
+    // Rounded to whole CSS pixels first, as `clientWidth` is, so a size from the
+    // observer and a measured one give the same backing store.
+    const width = Math.max(1, Math.round(Math.round(cssWidth) * this.pixelRatio))
+    const height = Math.max(1, Math.round(Math.round(cssHeight) * this.pixelRatio))
     if (this.canvas.width === width && this.canvas.height === height) return
 
     this.canvas.width = width

@@ -65,7 +65,7 @@ export const LiquidTextField = forwardRef<HTMLInputElement, LiquidTextFieldProps
         data-liquid-motion={motionAttribute(resolvedMotion)}
         ref={controlRef}
       >
-        {config.webgl && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
+        {config.webgl && resolvedMotion && <canvas aria-hidden="true" className="lq-surface__shader" ref={canvasRef} />}
         {startAdornment && <span className="lq-text-field__adornment">{startAdornment}</span>}
         <Field.Control onChange={handleChange} ref={ref} {...props} />
         {endAdornment && <span className="lq-text-field__adornment">{endAdornment}</span>}

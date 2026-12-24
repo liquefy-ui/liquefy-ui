@@ -1,5 +1,16 @@
 # @liquefy-ui/lab
 
+## 0.1.1
+
+### Patch Changes
+
+- a9f3ce1: Use neutral glass fills in light and dark themes. Menus, panels, tooltips and toasts keep their blur and translucency while filtering out backdrop colour. Foreground accents and status colours stay visible.
+- Updated dependencies [e51532c]
+- Updated dependencies [a9f3ce1]
+- Updated dependencies [c9f2133]
+  - @liquefy-ui/react@1.4.2
+  - @liquefy-ui/core@1.3.0
+
 ## 0.1.0
 
 ### Minor Changes

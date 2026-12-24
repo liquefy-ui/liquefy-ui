@@ -1,6 +1,7 @@
 import { Progress } from '@base-ui/react/progress'
 import { forwardRef, type HTMLAttributes } from 'react'
 import { useLiquidStyles, type LiquidStyleProps } from './styles-prop'
+import { useSleepOffscreen } from './use-liquid-glass'
 
 export type LiquidProgressProps = HTMLAttributes<HTMLDivElement> & LiquidStyleProps & {
   label?: string
@@ -20,7 +21,8 @@ export const LiquidProgress = forwardRef<HTMLDivElement, LiquidProgressProps>(({
   tint,
   value,
   ...props
-}, ref) => {
+}, forwardedRef) => {
+  const ref = useSleepOffscreen(forwardedRef)
   // Base UI reads `null` as "still working, no idea how far", which is what
   // leaving the value off has always meant here. It also drives the fill width
   // itself, so the only thing left to hand the stylesheet is the tint.
